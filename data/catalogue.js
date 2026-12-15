@@ -1016,13 +1016,16 @@ window.oeilCatalogue = [
   {
     "key": "2024-bolero-de-ravel",
     "year": 2024,
+    "openingDate": "2024-12-03",
     "details": [
       "2024",
       "Technique(s) : Transfert à sec - Peinture au pochoir - Lettrage adhésif - Papier peint",
       "Scénographie : Georgiana Savuta",
       "Graphisme : Nicolas Hubert"
     ],
-    "openingDate": "2024-12-03",
+    "photos": [
+      "photos/2024-bolero-de-ravel/web/Screenshot-2026-11-15-at-00.42.44.jpg"
+    ],
     "titre": "Philharmonie de Paris",
     "sous_titre": "Ravel Boléro"
   },
