@@ -24,3 +24,5 @@ Chaque réglage est défini une seule fois, puis réutilisé partout ; ne jamais
 
 ## Tests
 `tests/lancer.sh` vérifie le catalogue puis teste le site dans Chromium, sur ordinateur et sur iPhone émulé (vrais touchers) : filtres d'années, archives, fiches, pas de débordement, pas d'erreur ni de fichier manquant. `tests/lancer.sh ligne` lance les mêmes tests sur le site en ligne. À lancer avant chaque commit ; chaque bug corrigé ajoute son test.
+
+test
