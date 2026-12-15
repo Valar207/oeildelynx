@@ -109,7 +109,7 @@
 
       <section class="cta tab-panel" id="contact" data-panel="contact">
         <div class="container">
-          <div class="cta-box">
+          <div class="cta-box contact-box">
             <div>
               <p class="contact-text">
 Oeil de Lynx
@@ -119,6 +119,28 @@ Oeil de Lynx
 oeil2lynxsarl@gmail.com
               </p>
             </div>
+
+            <form class="contact-form" action="https://formsubmit.co/oeil2lynxsarl@gmail.com" method="POST">
+              <input type="hidden" name="_subject" value="Nouveau message depuis le site Oeil de Lynx" />
+              <input type="hidden" name="_template" value="table" />
+              <input class="honeypot" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+              <label>
+                <span>Nom</span>
+                <input type="text" name="name" autocomplete="name" required />
+              </label>
+              <label>
+                <span>Adresse mail</span>
+                <input type="email" name="email" autocomplete="email" required />
+              </label>
+              <label>
+                <span>Message</span>
+                <textarea name="message" rows="6" required></textarea>
+              </label>
+
+              <button class="primary-btn" type="submit">Envoyer le message</button>
+              <p class="form-status" role="status" aria-live="polite"></p>
+            </form>
           </div>
         </div>
       </section>

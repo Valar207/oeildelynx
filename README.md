@@ -20,5 +20,7 @@ Chaque réglage est défini une seule fois, puis réutilisé partout ; ne jamais
   - `oeilEstArchive(année)` : vrai si un projet de cette année est rangé dans les archives (accueil, fiche projet, lien de date).
 - Styles : `assets/css/fonts.css` (polices), `spacing.css` (espacements), `shared.css` (commun aux deux pages), puis `index.css` et `project.css` par page.
 
+- Formulaire de contact (`index.html`, section `#contact`) : envoi via FormSubmit (`formsubmit.co`), sans backend. Le premier message doit être confirmé depuis la boîte mail oeil2lynxsarl@gmail.com ; sans cette confirmation, les messages ne sont pas livrés.
+
 ## Tests
 `tests/lancer.sh` vérifie le catalogue puis teste le site dans Chromium, sur ordinateur et sur iPhone émulé (vrais touchers) : filtres d'années, archives, fiches, pas de débordement, pas d'erreur ni de fichier manquant. `tests/lancer.sh ligne` lance les mêmes tests sur le site en ligne. À lancer avant chaque commit ; chaque bug corrigé ajoute son test.

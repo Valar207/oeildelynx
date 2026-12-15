@@ -143,3 +143,32 @@ const featureGrid = document.querySelector('.feature-grid');
       });
 
       setTab('references', false);
+
+      const contactForm = document.querySelector('.contact-form');
+      if (contactForm) {
+        const contactStatus = contactForm.querySelector('.form-status');
+        const contactSubmit = contactForm.querySelector('button[type="submit"]');
+        // Envoi sans quitter la page ; FormSubmit exige une fois la confirmation de l’adresse.
+        contactForm.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          contactSubmit.disabled = true;
+          contactStatus.classList.remove('error');
+          contactStatus.textContent = 'Envoi en cours…';
+          try {
+            const response = await fetch(contactForm.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+              method: 'POST',
+              headers: { Accept: 'application/json' },
+              body: new FormData(contactForm)
+            });
+            const result = await response.json();
+            if (!response.ok || String(result.success) !== 'true') throw new Error(result.message);
+            contactForm.reset();
+            contactStatus.textContent = 'Merci, votre message a bien été envoyé.';
+          } catch {
+            contactStatus.classList.add('error');
+            contactStatus.textContent = 'Le message n’a pas pu être envoyé. Écrivez-nous directement à oeil2lynxsarl@gmail.com.';
+          } finally {
+            contactSubmit.disabled = false;
+          }
+        });
+      }
