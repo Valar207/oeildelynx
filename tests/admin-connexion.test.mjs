@@ -3,6 +3,7 @@
 import { test, before, after } from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { assert, RACINE, URL_SITE, charger, ouvrirNavigateur, fermerNavigateur, site, toucher, sansDeborder, fin } from './outils.mjs';
 
 const LIGNE = !!process.env.URL;
@@ -88,6 +89,40 @@ for (const mobile of [false, true]) {
       // Les erreurs 401 attendues (mauvais mot de passe) ne sont pas des erreurs de la page.
       p.erreurs = p.erreurs.filter((e) => !/^401 .*\/api\/session$/.test(e));
     }
+    await fin(p);
+  });
+}
+
+/* Image PNG unie, fabriquée sans dépendance (largeur × hauteur en pixels) */
+function png(largeur, hauteur) {
+  const bloc = (type, data) => { const x = Buffer.concat([Buffer.from(type), data]), b = Buffer.alloc(8 + x.length); b.writeUInt32BE(data.length); x.copy(b, 4); b.writeUInt32BE(zlib.crc32(x), 4 + x.length); return b; };
+  const tete = Buffer.alloc(13); tete.writeUInt32BE(largeur); tete.writeUInt32BE(hauteur, 4); tete[8] = 8; tete[9] = 2;
+  const ligne = Buffer.concat([Buffer.from([0]), Buffer.alloc(largeur * 3, 120)]);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), bloc('IHDR', tete), bloc('IDAT', zlib.deflateSync(Buffer.concat(Array(hauteur).fill(ligne)))), bloc('IEND', Buffer.alloc(0))]);
+}
+
+if (!LIGNE) {
+  test('publication d’une photo : seule la version web (2560 px max) est envoyée, pas l’original', async () => {
+    const p = await site(false, 'admin.html', '#identifiant');
+    await p.fill('#identifiant', COMPTE.identifiant);
+    await p.fill('#motdepasse', COMPTE.motdepasse);
+    await toucher(p, '.connexion button[type=submit]');
+    await p.locator('.liste .ligne').first().waitFor();
+    const avant = (await (await fetch(`${FAUX_GITHUB}/__journal`)).json()).length;
+    await toucher(p, '.liste .ligne button:text("Modifier")');
+    await p.locator('input[type=file]').setInputFiles({ name: 'Grande photo.png', mimeType: 'image/png', buffer: png(4000, 3000) });
+    await p.locator('#publier:not([disabled])').waitFor();
+    await toucher(p, '#publier');
+    await p.locator('#notice', { hasText: /Publié|Échec/ }).waitFor({ timeout: 30000 });
+    assert.match(await p.locator('#notice').innerText(), /Publié/);
+    const ecritures = (await (await fetch(`${FAUX_GITHUB}/__journal`)).json()).slice(avant).filter((j) => j.methode !== 'GET');
+    const blobs = ecritures.filter((j) => j.url.endsWith('/git/blobs'));
+    assert.equal(blobs.length, 1, 'une seule image envoyée (la version web)');
+    const arbre = ecritures.find((j) => j.url.endsWith('/git/trees')).chemins;
+    const photos = arbre.filter((c) => c.startsWith('photos/'));
+    assert.equal(photos.length, 1);
+    assert.match(photos[0], /^photos\/[^/]+\/web\/Grande-photo\.jpg$/, 'la photo doit aller dans web/, en JPEG');
+    assert.ok(arbre.includes('data/catalogue.js'));
     await fin(p);
   });
 }

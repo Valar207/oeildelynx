@@ -13,7 +13,7 @@
   let vue = { nom: 'liste', recherche: '' };
   let occupe = false;
   const nouvelles = new WeakSet();
-  const enAttente = new Map(); // chemin web → { cle, cheminOriginal, original, web, url }
+  const enAttente = new Map(); // chemin web → { cle, web, url } : seule la version web est envoyée, les originaux restent sur l'ordinateur
 
   const racine = document.getElementById('admin');
 
@@ -177,7 +177,7 @@
     return blob;
   }
 
-  const cheminPris = (chemin) => etat.fichiers.has(chemin) || [...enAttente.values()].some((p) => p.cheminOriginal === chemin);
+  const cheminPris = (chemin) => etat.fichiers.has(chemin) || enAttente.has(chemin);
 
   async function ajouterPhotos(fiche, fichiers, etatAjout) {
     const erreurs = [];
@@ -186,11 +186,11 @@
       etatAjout.textContent = `Traitement de ${fichier.name} (${++nombre}/${fichiers.length})…`;
       let web;
       try { web = await versJpeg(fichier); } catch (e) { erreurs.push(`${fichier.name} : ${e.message || 'format non lisible par ce navigateur'}`); continue; }
-      const { radical, extension } = D.decouperNom(fichier.name);
+      const { radical } = D.decouperNom(fichier.name);
       let nom = radical;
-      for (let i = 2; [`photos/${fiche.key}/${nom}${extension}`, `photos/${fiche.key}/web/${nom}.jpg`].some((c) => cheminPris(c) || enAttente.has(c)); i++) nom = `${radical}-${i}`;
+      for (let i = 2; cheminPris(`photos/${fiche.key}/web/${nom}.jpg`); i++) nom = `${radical}-${i}`;
       const chemin = `photos/${fiche.key}/web/${nom}.jpg`;
-      enAttente.set(chemin, { cle: fiche.key, cheminOriginal: `photos/${fiche.key}/${nom}${extension}`, original: fichier, web, url: URL.createObjectURL(web) });
+      enAttente.set(chemin, { cle: fiche.key, web, url: URL.createObjectURL(web) });
       (fiche.photos ||= []).push(chemin);
     }
     etatAjout.textContent = '';
@@ -364,7 +364,7 @@
         champ('Sous-titre', h('input', { type: 'text', value: fiche.sous_titre || '', oninput: texte('sous_titre', false) }))),
       champ('Détails (une ligne par information)', h('textarea', { rows: '7', placeholder: '2026\nTechnique(s) : …\nCommissariat : …', oninput: (e) => { fiche.details = e.target.value.split('\n').map((l) => l.trim()).filter(Boolean); majBarre(); } }, (fiche.details || []).join('\n'))),
       h('h3', {}, 'Photos'),
-      h('p', { class: 'aide' }, 'Les originaux sont envoyés dans photos/<clé>/ et la version web (2560 px, JPEG) est générée ici. Une photo retirée est supprimée du dépôt avec son original.'),
+      h('p', { class: 'aide' }, 'Seule la version web (2560 px, JPEG), générée ici, est envoyée ; les originaux restent sur votre ordinateur. Une photo retirée est supprimée du dépôt.'),
       champ('Ajouter des photos', champFichiers),
       etatAjout,
       grille);
@@ -415,7 +415,7 @@
       if (config !== etat.configTexte) noeuds.push({ path: 'assets/js/config.js', mode: '100644', type: 'blob', content: config });
 
       const utilisees = photosUtilisees();
-      const aEnvoyer = [...enAttente.entries()].filter(([chemin]) => utilisees.has(chemin)).flatMap(([chemin, p]) => [[p.cheminOriginal, p.original], [chemin, p.web]]);
+      const aEnvoyer = [...enAttente.entries()].filter(([chemin]) => utilisees.has(chemin)).map(([chemin, p]) => [chemin, p.web]);
       let faits = 0;
       for (const [chemin, blob] of aEnvoyer) {
         notifier(`Envoi des photos (${++faits}/${aEnvoyer.length})…`);

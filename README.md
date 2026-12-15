@@ -8,7 +8,7 @@ Site statique, sans dépendances de build. Ouvrir `index.html` pour le catalogue
 - `assets/js/config.js`: réglages partagés par toutes les pages (voir « Design system »).
 - `assets/js/contact.js`, `assets/css/contact.css`: bloc Contact partagé par les deux pages.
 - `data/catalogue.js`: catalogue unique, un objet par projet. L’ordre du tableau est l’ordre d’affichage.
-- `photos/<project-key>/`: originaux; `web/` contient les JPEG optimisées référencées par le site.
+- `photos/<project-key>/web/`: JPEG optimisées (2560 px) référencées par le site, seules présentes dans Git. Les originaux restent hors de Git (`.gitignore`, sur le NAS ou l'ordinateur de chacun) : Cloudflare refuse tout fichier de plus de 25 Mo.
 - `admin.html`, `assets/js/admin.js`, `assets/js/admin-donnees.js`, `assets/css/admin.css`: page d'administration (voir « Administration »).
 - `functions/`: fonctions Cloudflare de l'administration (connexion, relais GitHub).
 - `assets/brand/`: éléments d’identité; `assets/source/` et `docs/`: sources conservées.
@@ -17,7 +17,7 @@ Site statique, sans dépendances de build. Ouvrir `index.html` pour le catalogue
 Ajouter un objet dans `data/catalogue.js` avec les champs `key` (`<année>-<slug>`), `year`, `sous_titre`, `details`, et facultativement `openingDate`, `titre` (lieu/institution, affiché avant le sous-titre) et `photos`. Placer l'objet à l'endroit voulu dans le tableau: il s'affiche dans cet ordre. Placer les originaux dans `photos/<key>/`, puis lancer `sh tools/optimize-photos.sh <key>`. Référencer les fichiers de `photos/<key>/web/` dans `photos`. Vérifier ensuite avec `python3 tools/check-catalog.py`.
 
 ## Administration
-`admin.html` (à ouvrir sur le site en ligne ou en local) permet de modifier les fiches du catalogue (ajout, modification, suppression, ordre), leurs photos (les versions web 2560 px sont générées dans le navigateur) et les réglages de `config.js` (contact, année de départ des archives, formulaire), puis de tout publier en un seul commit sur `main` via l'API GitHub (le site se met alors en ligne). `oeilConfig.admin` (`config.js`) fixe le dépôt et la branche.
+`admin.html` (à ouvrir sur le site en ligne ou en local) permet de modifier les fiches du catalogue (ajout, modification, suppression, ordre), leurs photos (la version web 2560 px est générée dans le navigateur, et c'est la seule envoyée : l'original reste sur l'ordinateur) et les réglages de `config.js` (contact, année de départ des archives, formulaire), puis de tout publier en un seul commit sur `main` via l'API GitHub (le site se met alors en ligne). `oeilConfig.admin` (`config.js`) fixe le dépôt et la branche.
 
 Connexion : identifiant et mot de passe. La page appelle `/api/session` (connexion, cookie de session signé de 30 jours, `HttpOnly`) et `/api/github/…`, deux fonctions Cloudflare (`functions/`) qui publient avec un jeton GitHub gardé par Cloudflare : il n'est ni dans le code, ni dans le navigateur. Le relais n'accepte que les opérations Git (`git/ref`, `refs`, `commits`, `trees`, `blobs`) du dépôt `DEPOT` (`functions/_lib/admin.js`, égal à `oeilConfig.admin.depot`).
 
