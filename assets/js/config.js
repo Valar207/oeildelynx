@@ -1,7 +1,23 @@
 // Réglages partagés par toutes les pages : une seule source, à modifier ici uniquement.
 window.oeilConfig = Object.freeze({
   // Première année affichée comme bouton de filtre ; les années antérieures (et les projets sans année) vont dans « Archives ».
-  premiereAnneeRecente: 2024
+  premiereAnneeRecente: 2024,
+
+  // Coordonnées affichées dans le bloc Contact (accueil et fiches projet).
+  contact: Object.freeze({
+    nom: 'Oeil de Lynx',
+    adresse: Object.freeze(['21 rue Poulin', '93100 Montreuil']),
+    telephone: '01 55 86 31 49',
+    email: 'oeil2lynxsarl@gmail.com'
+  }),
+
+  // Formulaire de contact : envoyé par Web3Forms vers contact.email.
+  // La clé (publique, sans risque dans le code) se crée sur web3forms.com avec l'adresse contact.email.
+  formulaire: Object.freeze({
+    adresseEnvoi: 'https://api.web3forms.com/submit',
+    cle: '',
+    objet: 'Message envoyé depuis le site Oeil de Lynx'
+  })
 });
 
 // Vrai si un projet de cette année doit être rangé dans les archives.

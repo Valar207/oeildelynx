@@ -6,6 +6,7 @@ Site statique, sans dépendances de build. Ouvrir `index.html` pour le catalogue
 - `index.html`, `project.html`: structure des pages.
 - `assets/css/`, `assets/js/`: styles et comportement, séparés par page.
 - `assets/js/config.js`: réglages partagés par toutes les pages (voir « Design system »).
+- `assets/js/contact.js`, `assets/css/contact.css`: bloc Contact partagé par les deux pages.
 - `data/catalogue.js`: catalogue unique, un objet par projet. L’ordre du tableau est l’ordre d’affichage.
 - `photos/<project-key>/`: originaux; `web/` contient les JPEG optimisées référencées par le site.
 - `assets/brand/`: éléments d’identité; `assets/source/` et `docs/`: sources conservées.
@@ -13,11 +14,18 @@ Site statique, sans dépendances de build. Ouvrir `index.html` pour le catalogue
 ## Ajouter un projet
 Ajouter un objet dans `data/catalogue.js` avec les champs `key` (`<année>-<slug>`), `year`, `sous_titre`, `details`, et facultativement `openingDate`, `titre` (lieu/institution, affiché avant le sous-titre) et `photos`. Placer l'objet à l'endroit voulu dans le tableau: il s'affiche dans cet ordre. Placer les originaux dans `photos/<key>/`, puis lancer `sh tools/optimize-photos.sh <key>`. Référencer les fichiers de `photos/<key>/web/` dans `photos`. Vérifier ensuite avec `python3 tools/check-catalog.py`.
 
+## Formulaire de contact
+Envoyé par [Web3Forms](https://web3forms.com) (gratuit, sans serveur) vers l'adresse de `oeilConfig.contact.email`. Pour l'activer : créer une clé sur web3forms.com avec cette adresse, la recopier dans `oeilConfig.formulaire.cle` (`assets/js/config.js`), puis publier. La clé est publique par conception. Tant qu'elle est vide, le formulaire affiche un message d'erreur avec l'adresse e-mail. Le visiteur reçoit la réponse directement (le champ E-mail sert d'adresse de réponse).
+
 ## Design system
 Chaque réglage est défini une seule fois, puis réutilisé partout ; ne jamais le recopier en dur.
 - `assets/js/config.js` :
   - `oeilConfig.premiereAnneeRecente` (2024) : première année qui a son bouton de filtre ; les années antérieures et les projets sans année vont dans « Archives ».
   - `oeilEstArchive(année)` : vrai si un projet de cette année est rangé dans les archives (accueil, fiche projet, lien de date).
+  - `oeilConfig.contact` : nom, adresse, téléphone et e-mail affichés dans le bloc Contact.
+  - `oeilConfig.formulaire` : adresse d'envoi Web3Forms, `cle` (clé publique Web3Forms) et objet des e-mails.
+- `assets/js/contact.js` + `assets/css/contact.css` : bloc Contact unique (coordonnées, carte Google, formulaire), construit dans chaque `<div data-contact>` des deux pages.
+- Variables CSS : `shared.css` (`--bg`, `--ink`, `--muted`, `--line`, `--gold`, `--gold-soft`, `--panel-soft`, `--radius`, `--contact-form-width`…) et `spacing.css` (`--space-*`, `--page-gutter`).
 - Styles : `assets/css/fonts.css` (polices), `spacing.css` (espacements), `shared.css` (commun aux deux pages), puis `index.css` et `project.css` par page.
 
 ## Tests

@@ -157,7 +157,8 @@
         }
       }
 
-      .tab-panel[hidden] {
+      .tab-panel[hidden],
+      #project[hidden] {
         display: none;
       }
 
@@ -499,10 +500,6 @@
         font-size: clamp(1.8rem, 4vw, 2.8rem);
         font-weight: 500;
         line-height: 1.1;
-      }
-
-      .contact-details {
-        white-space: pre-line;
       }
 
       .footer-inner {

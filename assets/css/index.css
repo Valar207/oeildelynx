@@ -579,12 +579,6 @@
         line-height: 1.7;
       }
 
-      .cta-box .contact-text {
-        white-space: pre-line;
-        line-height: 1.9;
-        color: var(--muted);
-      }
-
       .footer-inner {
         display: flex;
         justify-content: space-between;
