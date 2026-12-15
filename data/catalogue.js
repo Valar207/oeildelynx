@@ -3,6 +3,21 @@
 // Champs : key, year, openingDate (facultatif), titre (facultatif), sous_titre, details, photos (facultatif).
 window.oeilCatalogue = [
   {
+    "key": "2026-test",
+    "year": 2026,
+    "openingDate": "2026-12-10",
+    "details": [
+      "2026",
+      "Techniques : Coding vibing",
+      "commissariat : Ana"
+    ],
+    "photos": [
+      "photos/2026-test/web/IMG_6840.jpg"
+    ],
+    "titre": "Chez Valentin",
+    "sous_titre": "Avec les Chats"
+  },
+  {
     "key": "2026-fondation-carmignac-sea-pop-sun",
     "year": 2026,
     "openingDate": "2026-04-25",
