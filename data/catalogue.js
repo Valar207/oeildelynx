@@ -9,7 +9,8 @@ window.oeilCatalogue = [
     "details": [
       "2026",
       "Techniques : Coding vibing",
-      "commissariat : Ana"
+      "commissariat : Ana",
+      "crédit photto : valentin rossi"
     ],
     "photos": [
       "photos/2026-test/web/IMG_6840.jpg"
