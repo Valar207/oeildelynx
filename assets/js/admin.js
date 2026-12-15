@@ -1,13 +1,12 @@
 // Page d'administration : modifie catalogue, photos et réglages, puis publie en un seul commit via l'API GitHub.
-// Le jeton ne quitte jamais le navigateur (localStorage) ; sans jeton valide, rien ne peut être publié.
+// Connexion par identifiant et mot de passe (/api/session) ; les appels GitHub passent par /api/github, qui garde le jeton côté Cloudflare.
 (function () {
   const D = window.oeilAdminDonnees;
-  const CLE_JETON = 'oeil-admin-jeton';
+  const ANCIEN_JETON = 'oeil-admin-jeton'; // ancienne connexion par jeton, effacée au chargement
   const RE_CLE = /^\d{4}-[a-z0-9]+(-[a-z0-9]+)*$/;
   const TAILLE_WEB = 2560;
   const QUALITE_WEB = 0.82;
 
-  let jeton = '';
   let depot = '';
   let branche = '';
   let etat = null;
@@ -36,12 +35,11 @@
   // ---------- GitHub ----------
 
   async function gh(chemin, options = {}) {
-    const reponse = await fetch(`https://api.github.com/repos/${depot}${chemin}`, {
+    const reponse = await fetch(`/api/github${chemin}`, {
       method: options.method || 'GET',
+      credentials: 'same-origin',
       headers: {
-        Accept: 'application/vnd.github+json',
-        Authorization: `Bearer ${jeton}`,
-        'X-GitHub-Api-Version': '2022-11-28',
+        Accept: 'application/json',
         ...(options.body ? { 'Content-Type': 'application/json' } : {})
       },
       body: options.body ? JSON.stringify(options.body) : undefined
@@ -49,7 +47,7 @@
     if (!reponse.ok) {
       let detail = '';
       try { detail = (await reponse.json()).message; } catch { /* corps non JSON */ }
-      const aide = { 401: 'jeton refusé ou expiré', 403: 'jeton sans droit suffisant', 404: 'dépôt, branche ou jeton introuvable (le jeton doit avoir accès au dépôt)' }[reponse.status];
+      const aide = { 401: 'session expirée ou jeton GitHub de Cloudflare refusé', 403: 'action refusée', 404: 'dépôt ou branche introuvable (le jeton GitHub de Cloudflare doit avoir accès au dépôt)' }[reponse.status];
       throw new Error(`GitHub ${reponse.status}${aide ? ` (${aide})` : ''}${detail ? ` : ${detail}` : ''}`);
     }
     return reponse.json();
@@ -215,21 +213,23 @@
   // ---------- Vues ----------
 
   function vueConnexion(erreur) {
-    const champJeton = h('input', { type: 'password', id: 'jeton', autocomplete: 'off', value: localStorage.getItem(CLE_JETON) || '', required: true });
-    const champDepot = h('input', { type: 'text', id: 'depot', value: depot || window.oeilConfig.admin.depot });
-    const champBranche = h('input', { type: 'text', id: 'branche', value: branche || window.oeilConfig.admin.branche });
+    const champIdentifiant = h('input', { type: 'text', id: 'identifiant', autocomplete: 'username', autocapitalize: 'none', required: true });
+    const champMotDePasse = h('input', { type: 'password', id: 'motdepasse', autocomplete: 'current-password', required: true });
     const formulaire = h('form', { class: 'carte connexion', onsubmit: async (e) => {
       e.preventDefault();
-      jeton = champJeton.value.trim();
-      depot = champDepot.value.trim();
-      branche = champBranche.value.trim();
+      const reponse = await fetch('/api/session', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifiant: champIdentifiant.value, motdepasse: champMotDePasse.value })
+      }).catch(() => null);
+      const resultat = reponse ? await reponse.json().catch(() => ({})) : {};
+      if (!reponse?.ok) return vueConnexion(resultat.erreur || 'Connexion impossible.');
       await ouvrirSession();
     } },
-    h('h2', {}, 'Connexion à GitHub'),
-    h('p', {}, 'Collez un jeton d’accès personnel GitHub « fine-grained », limité à ce dépôt, avec la permission « Contents : Read and write ». Il est conservé uniquement dans ce navigateur.'),
-    champ('Jeton GitHub', champJeton),
-    champ('Dépôt', champDepot),
-    champ('Branche (chaque publication met le site en ligne)', champBranche),
+    h('h2', {}, 'Connexion'),
+    champ('Identifiant', champIdentifiant),
+    champ('Mot de passe', champMotDePasse),
     erreur ? h('p', { class: 'notice erreur', role: 'alert' }, erreur) : null,
     h('button', { type: 'submit', class: 'principal' }, 'Se connecter'));
     racine.replaceChildren(formulaire);
@@ -243,7 +243,7 @@
         h('p', { class: 'depot' }, `${depot} · ${branche} · ${etat.tete.slice(0, 7)}`),
         h('div', { class: 'actions' },
           bouton('Recharger', async () => { if (!changements().length || confirm('Abandonner les modifications en attente ?')) await ouvrirSession(); }),
-          bouton('Se déconnecter', () => { localStorage.removeItem(CLE_JETON); jeton = ''; etat = null; vueConnexion(); }))),
+          bouton('Se déconnecter', async () => { await fetch('/api/session', { method: 'DELETE', credentials: 'same-origin' }).catch(() => null); etat = null; vueConnexion(); }))),
       h('div', { class: 'onglets', role: 'tablist' }, onglet('liste', 'Fiches'), onglet('reglages', 'Réglages')),
       contenu,
       h('div', { class: 'barre', id: 'barre' },
@@ -448,7 +448,6 @@
     racine.replaceChildren(h('p', { class: 'aide', role: 'status' }, 'Chargement du dépôt…'));
     try {
       await charger();
-      localStorage.setItem(CLE_JETON, jeton);
       afficher();
     } catch (e) {
       etat = null;
@@ -461,7 +460,10 @@
   window.addEventListener('DOMContentLoaded', () => {
     depot = window.oeilConfig.admin.depot;
     branche = window.oeilConfig.admin.branche;
-    jeton = localStorage.getItem(CLE_JETON) || '';
-    if (jeton) ouvrirSession(); else vueConnexion();
+    localStorage.removeItem(ANCIEN_JETON);
+    fetch('/api/session', { credentials: 'same-origin' })
+      .then((reponse) => reponse.json())
+      .then(({ connecte }) => (connecte ? ouvrirSession() : vueConnexion()))
+      .catch(() => vueConnexion());
   });
 })();

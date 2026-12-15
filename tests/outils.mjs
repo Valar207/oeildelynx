@@ -19,7 +19,8 @@ export function charger() {
 let nav;
 export const ouvrirNavigateur = async () => { nav = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--no-sandbox'] }); };
 export const fermerNavigateur = () => nav.close();
-export async function site(mobile, h = 'index.html') {
+/* attente : élément à attendre avant de rendre la page (celui des pages publiques par défaut) */
+export async function site(mobile, h = 'index.html', attente = '.project-filter') {
   const { defaultBrowserType, ...iphone } = devices['iPhone 13'];
   const ctx = await nav.newContext(mobile ? iphone : { viewport: { width: 1366, height: 860 } });
   const p = await ctx.newPage();
@@ -27,7 +28,7 @@ export async function site(mobile, h = 'index.html') {
   p.setDefaultTimeout(15000);
   p.on('pageerror', e => p.erreurs.push(String(e)));
   p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(URL_SITE) && !r.url().includes('favicon')) p.erreurs.push(`${r.status()} ${r.url()}`); });
-  await p.goto(`${URL_SITE}/${h}`, { waitUntil: 'load' }); await p.locator('.project-filter').first().waitFor(); await p.waitForTimeout(300);
+  await p.goto(`${URL_SITE}/${h}`, { waitUntil: 'load' }); await p.locator(attente).first().waitFor(); await p.waitForTimeout(300);
   return p;
 }
 /* Toucher sur téléphone, clic sur ordinateur */

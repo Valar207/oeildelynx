@@ -9,6 +9,8 @@ const lire = (f) => fs.readFileSync(path.join(RACINE, f), 'utf8');
 const window = {};
 vm.runInNewContext(lire('assets/js/admin-donnees.js'), { window });
 const D = window.oeilAdminDonnees;
+// Les objets créés dans le contexte vm n'ont pas les mêmes prototypes : on compare leur contenu.
+const pareil = (actuel, attendu, message) => assert.deepEqual(JSON.parse(JSON.stringify(actuel)), attendu, message);
 
 test('admin : le catalogue relu puis réécrit est identique, octet pour octet', () => {
   const texte = lire('data/catalogue.js');
@@ -33,13 +35,13 @@ test('admin : config.js relu puis réécrit est identique, et chaque réglage se
   assert.equal(D.ecrireConfig(texte, reglages), texte);
   const nouveau = { ...reglages, premiereAnneeRecente: 2023, adresse: ['1 rue de l\'Essai', '75000 Paris'], objet: 'Objet d\'essai' };
   const relu = D.lireConfig(D.ecrireConfig(texte, nouveau));
-  assert.deepEqual(relu, nouveau);
+  pareil(relu, nouveau);
 });
 
 test('admin : la validation refuse les fiches incohérentes', () => {
   const fichiers = new Set(['photos/2026-a/web/x.jpg']);
   const bonne = { key: '2026-a', year: 2026, sous_titre: 'A', details: ['2026'], photos: ['photos/2026-a/web/x.jpg'] };
-  assert.deepEqual(D.valider([bonne], fichiers), []);
+  pareil(D.valider([bonne], fichiers), []);
   assert.equal(D.valider([{ ...bonne, key: '2025-a' }], fichiers).length > 0, true, 'clé et année différentes');
   assert.equal(D.valider([{ ...bonne, photos: ['photos/2026-a/web/absente.jpg'] }], fichiers).length, 1, 'photo introuvable');
   assert.equal(D.valider([bonne, bonne], fichiers).length, 1, 'clé dupliquée');
