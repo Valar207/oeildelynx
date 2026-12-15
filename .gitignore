@@ -1,0 +1,11 @@
+.DS_Store
+**/.DS_Store
+__MACOSX/
+.AppleDouble
+.LSOverride
+
+# Ajouté par Claude (15/12/2026) : les originaux restent sur le NAS, trop lourds pour GitHub
+# (2,4 Go, certains > 50 Mo). Le site n'utilise que photos/<clé>/web/.
+photos/*/*
+!photos/*/web/
+assets/source/*.tif

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Fiche projet Oeil de Lynx." />
+    <title>Projet — Oeil de Lynx</title>
+    <link rel="stylesheet" href="assets/css/fonts.css" />
+    <link rel="stylesheet" href="assets/css/spacing.css" />
+    <link rel="stylesheet" href="assets/css/shared.css" />
+    <link rel="stylesheet" href="assets/css/project.css" />
+    <script src="data/catalogue.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="site-nav" aria-label="Navigation du site">
+        <div class="brand-group">
+          <a class="brand" href="index.html" aria-label="Oeil de Lynx — tous les projets">
+            <span class="brand-mark">
+              <img src="assets/brand/logo.svg" alt="Oeil de Lynx" />
+              <img class="brand-cross" src="assets/brand/logo-cross.svg" alt="" aria-hidden="true" />
+            </span>
+          </a>
+        </div>
+        <div class="nav-links" role="tablist" aria-label="Navigation principale">
+          <button class="nav-tab" id="about-tab" type="button" role="tab" aria-selected="false" aria-controls="about-panel">À propos</button>
+          <button class="nav-tab" id="contact-tab" type="button" role="tab" aria-selected="false" aria-controls="contact-panel">Contact</button>
+        </div>
+      </nav>
+    </header>
+
+    <div class="project-filter-bar">
+      <nav class="project-filters" aria-label="Filtrer les projets par année"></nav>
+    </div>
+
+    <main>
+      <article id="project" class="tab-panel" data-panel="project" role="tabpanel" aria-labelledby="project-title" hidden>
+        <h1 class="project-title" id="project-title"></h1>
+        <section class="project-details" id="project-details" aria-label="Informations du projet"></section>
+        <figure class="project-image-placeholder" id="project-gallery" aria-label="Emplacement des photos du projet">
+          <span>Photos du projet à venir</span>
+        </figure>
+      </article>
+      <dialog class="photo-viewer" id="photo-viewer" aria-label="Aperçu de la photo" tabindex="-1">
+        <div class="photo-viewer-stage">
+          <button class="photo-viewer-close" type="button" aria-label="Fermer l’aperçu">×</button>
+          <button class="photo-viewer-nav photo-viewer-previous" type="button" aria-label="Photo précédente">‹</button>
+          <img class="photo-viewer-image" alt="" />
+          <button class="photo-viewer-nav photo-viewer-next" type="button" aria-label="Photo suivante">›</button>
+          <span class="photo-viewer-count" aria-live="polite" aria-atomic="true"></span>
+        </div>
+      </dialog>
+      <section class="info-panel tab-panel" id="about-panel" data-panel="about" role="tabpanel" aria-labelledby="about-tab" hidden>
+        <h1>À propos</h1>
+        <p>Oeil de Lynx conçoit des expositions, des dispositifs éditoriaux et des missions de médiation pour des institutions, musées et lieux de culture.</p>
+        <h2>Créer des expériences culturelles fortes, lisibles et durables.</h2>
+        <p>Nous accompagnons les institutions dans la conception de projets culturels à forte valeur narrative : expositions, livres, scénographies, architectures d’accueil et dispositifs de médiation.</p>
+        <ul>
+          <li>Recherche patrimoniale & positionnement éditorial</li>
+          <li>Scénographie et déclinaison des parcours publics</li>
+          <li>Design des contenus visuels, graphiques et numériques</li>
+        </ul>
+      </section>
+      <section class="info-panel tab-panel" id="contact-panel" data-panel="contact" role="tabpanel" aria-labelledby="contact-tab" hidden>
+        <h1>Contact</h1>
+        <p class="contact-details">Oeil de Lynx
+21 rue Poulin
+93100 Montreuil
+01 55 86 31 49
+<a href="mailto:oeil2lynxsarl@gmail.com">oeil2lynxsarl@gmail.com</a></p>
+      </section>
+      <section class="project-not-found" id="project-not-found" role="status" hidden>
+        <h1>Projet introuvable</h1>
+        <p>Cette fiche n’existe pas ou son adresse est incorrecte.</p>
+        <a class="back-link" href="index.html">Retourner à tous les projets</a>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        © 1997
+        <a href="https://oeildelynx.fr/" target="_blank" rel="noreferrer">Oeil de Lynx</a>
+      </div>
+    </footer>
+
+        <script src="assets/js/project.js" defer></script>
+  </body>
+</html>

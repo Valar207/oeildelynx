@@ -1,0 +1,137 @@
+  <!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Oeil de Lynx — Expositions & créations</title>
+    <meta
+      name="description"
+      content="Oeil de Lynx, agence de création et d'expositions culturelles, art, patrimoine et scénographie."
+    />
+    <link rel="stylesheet" href="assets/css/fonts.css" />
+    <link rel="stylesheet" href="assets/css/spacing.css" />
+    <link rel="stylesheet" href="assets/css/shared.css" />
+    <link rel="stylesheet" href="assets/css/index.css" />
+    <script src="data/catalogue.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="container nav">
+        <a class="brand" href="index.html" aria-label="Retour à l’accueil">
+          <span class="brand-mark">
+            <img src="assets/brand/logo.svg" alt="Logo Oeil de Lynx" />
+            <img class="brand-cross" src="assets/brand/logo-cross.svg" alt="" aria-hidden="true" />
+          </span>
+        </a>
+
+        <nav class="nav-links" aria-label="Navigation principale" role="tablist">
+          <button class="nav-tab" type="button" role="tab" aria-selected="false" data-tab="apropos">À propos</button>
+          <button class="nav-tab" type="button" role="tab" aria-selected="false" data-tab="contact">Contact</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero tab-panel active" data-panel="accueil">
+        <div class="container hero-inner">
+          <div>
+            <span class="eyebrow">Art & patrimoine</span>
+            <h1>Le regard qui donne vie aux projets culturels.</h1>
+            <p class="lead">
+              Oeil de Lynx conçoit des expositions, des dispositifs éditoriaux et des missions de médiation pour des institutions, musées et lieux de culture.
+            </p>
+
+            <div class="hero-actions">
+              <a href="#expositions" class="primary-btn">Découvrir les projets</a>
+              <a href="#studio" class="secondary-btn">Notre studio</a>
+            </div>
+
+            <div class="stats" aria-label="Statistiques clés">
+              <div class="stat">
+                <strong>20+</strong>
+                <span>années d’expérience</span>
+              </div>
+              <div class="stat">
+                <strong>150</strong>
+                <span>projets conçus</span>
+              </div>
+              <div class="stat">
+                <strong>24</strong>
+                <span>musées & institutions</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual" aria-label="Présentation visuelle de l’agence">
+            <div class="visual-card large" aria-hidden="true"></div>
+            <div class="visual-card small" aria-hidden="true"></div>
+            <div class="floating-label">
+              <strong>Exposition 2025</strong>
+              <span>Rêver l’espace, raconter le temps.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="expositions" class="tab-panel" data-panel="references">
+        <div class="project-filter-bar">
+          <div class="container">
+            <div class="project-filters" role="group" aria-label="Filtrer les projets par année"></div>
+          </div>
+        </div>
+        <div class="container">
+          <div class="feature-grid" aria-label="Projets"></div>
+        </div>
+      </section>
+
+      <section id="studio" class="tab-panel" data-panel="apropos">
+        <div class="container studio">
+          <div class="studio-panel">
+            <div class="studio-image" aria-label="Atelier de création"></div>
+          </div>
+
+          <div class="studio-panel studio-copy">
+            <span class="eyebrow">Notre démarche</span>
+            <h3>Créer des expériences culturelles fortes, lisibles et durables.</h3>
+            <p>
+              Nous accompagnons les institutions dans la conception de projets culturels à forte valeur narrative : expositions, livres, scénographies, architectures d’accueil et dispositifs de médiation.
+            </p>
+
+            <ul class="check-list">
+              <li>Recherche patrimoniale & positionnement éditorial</li>
+              <li>Scénographie et déclinaison des parcours publics</li>
+              <li>Design des contenus visuels, graphiques et numériques</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta tab-panel" id="contact" data-panel="contact">
+        <div class="container">
+          <div class="cta-box">
+            <div>
+              <p class="contact-text">
+Oeil de Lynx
+21 rue Poulin
+93100 Montreuil
+01 55 86 31 49
+oeil2lynxsarl@gmail.com
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-inner">
+        <div>
+          © 1997
+          <a href="https://oeildelynx.fr/" target="_blank" rel="noreferrer">Oeil de Lynx</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="assets/js/index.js" defer></script>
+  </body>
+</html>

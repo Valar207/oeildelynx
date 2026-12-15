@@ -1,0 +1,10 @@
+:root {
+  --space-half: 6px;
+  --space-1: 12px;
+  --space-1-5: 18px;
+  --space-2: 24px;
+  --space-3: 36px;
+  --space-4: 48px;
+  --space-6: 72px;
+  --page-gutter: 24px;
+}
