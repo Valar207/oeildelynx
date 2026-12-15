@@ -27,7 +27,7 @@ export async function site(mobile, h = 'index.html') {
   p.setDefaultTimeout(15000);
   p.on('pageerror', e => p.erreurs.push(String(e)));
   p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(URL_SITE) && !r.url().includes('favicon')) p.erreurs.push(`${r.status()} ${r.url()}`); });
-  await p.goto(`${URL_SITE}/${h}`); await p.waitForLoadState('domcontentloaded'); await p.waitForTimeout(500);
+  await p.goto(`${URL_SITE}/${h}`, { waitUntil: 'load' }); await p.locator('.project-filter').first().waitFor(); await p.waitForTimeout(300);
   return p;
 }
 /* Toucher sur téléphone, clic sur ordinateur */
