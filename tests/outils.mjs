@@ -4,7 +4,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-const { chromium, devices } = createRequire('/volume1/Claude/_outils/wrangler/')('playwright-core');
+// playwright-core de tests/node_modules (Mac, après npm install), sinon celui du NAS.
+const require = createRequire(import.meta.url);
+const { chromium, devices } = (() => {
+  try { return require('playwright-core'); } catch { return createRequire('/volume1/Claude/_outils/wrangler/')('playwright-core'); }
+})();
+// Chromium du NAS s'il existe, sinon celui installé par « npm run installer-navigateur ».
+const CHROMIUM = process.env.CHROMIUM || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
 export { assert };
 export const RACINE = path.resolve(import.meta.dirname, '..');
 export const URL_SITE = (process.env.URL || 'http://127.0.0.1:8801').replace(/\/$/, '');
@@ -17,7 +23,7 @@ export function charger() {
 }
 
 let nav;
-export const ouvrirNavigateur = async () => { nav = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--no-sandbox'] }); };
+export const ouvrirNavigateur = async () => { nav = await chromium.launch({ executablePath: CHROMIUM, args: CHROMIUM ? ['--no-sandbox'] : [] }); };
 export const fermerNavigateur = () => nav.close();
 /* attente : élément à attendre avant de rendre la page (celui des pages publiques par défaut) */
 export async function site(mobile, h = 'index.html', attente = '.project-filter') {

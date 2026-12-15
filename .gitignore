@@ -12,3 +12,7 @@ assets/source/*.tif
 
 # Fichiers de travail du serveur de test local (wrangler)
 .wrangler/
+
+# Outils de test installés par npm, et journal du serveur de test
+tests/node_modules/
+tests/serveur.log

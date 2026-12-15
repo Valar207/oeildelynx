@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "description": "Outils de test du site Oeil de Lynx (le site lui-même n'a ni build ni dépendance).",
+  "scripts": {
+    "installer-navigateur": "playwright-core install chromium",
+    "test": "bash lancer.sh",
+    "test:ligne": "bash lancer.sh ligne"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.2",
+    "wrangler": "4.172.0"
+  }
+}
