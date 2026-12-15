@@ -17,6 +17,12 @@ window.oeilConfig = Object.freeze({
     adresseEnvoi: 'https://api.web3forms.com/submit',
     cle: '12a977fa-0328-4d45-968e-6c4f227b1e83',
     objet: 'Message envoyé depuis le site Oeil de Lynx'
+  }),
+
+  // Page d'administration (admin.html) : dépôt GitHub et branche où elle publie (chaque push sur main met le site en ligne).
+  admin: Object.freeze({
+    depot: 'Valar207/oeildelynx',
+    branche: 'main'
   })
 });
 

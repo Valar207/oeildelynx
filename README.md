@@ -9,10 +9,16 @@ Site statique, sans dépendances de build. Ouvrir `index.html` pour le catalogue
 - `assets/js/contact.js`, `assets/css/contact.css`: bloc Contact partagé par les deux pages.
 - `data/catalogue.js`: catalogue unique, un objet par projet. L’ordre du tableau est l’ordre d’affichage.
 - `photos/<project-key>/`: originaux; `web/` contient les JPEG optimisées référencées par le site.
+- `admin.html`, `assets/js/admin.js`, `assets/js/admin-donnees.js`, `assets/css/admin.css`: page d'administration (voir « Administration »).
 - `assets/brand/`: éléments d’identité; `assets/source/` et `docs/`: sources conservées.
 
 ## Ajouter un projet
 Ajouter un objet dans `data/catalogue.js` avec les champs `key` (`<année>-<slug>`), `year`, `sous_titre`, `details`, et facultativement `openingDate`, `titre` (lieu/institution, affiché avant le sous-titre) et `photos`. Placer l'objet à l'endroit voulu dans le tableau: il s'affiche dans cet ordre. Placer les originaux dans `photos/<key>/`, puis lancer `sh tools/optimize-photos.sh <key>`. Référencer les fichiers de `photos/<key>/web/` dans `photos`. Vérifier ensuite avec `python3 tools/check-catalog.py`.
+
+## Administration
+`admin.html` (à ouvrir sur le site en ligne ou en local) permet de modifier les fiches du catalogue (ajout, modification, suppression, ordre), leurs photos (les versions web 2560 px sont générées dans le navigateur) et les réglages de `config.js` (contact, année de départ des archives, formulaire), puis de tout publier en un seul commit sur `main` via l'API GitHub (le site se met alors en ligne). `oeilConfig.admin` (`config.js`) fixe le dépôt et la branche.
+
+Connexion : un jeton GitHub « fine-grained » limité au dépôt, permission « Contents : Read and write » (GitHub, Settings, Developer settings, Personal access tokens). Il reste dans le navigateur (localStorage) ; sans jeton valide, rien ne peut être publié. Si quelqu'un d'autre a poussé depuis le chargement de la page, la publication est refusée : recharger puis refaire la modification. L'année et la clé d'une fiche existante ne sont pas modifiables depuis la page (elles déterminent le dossier photos).
 
 ## Formulaire de contact
 Envoyé par [Web3Forms](https://web3forms.com) (gratuit, sans serveur) vers l'adresse de `oeilConfig.contact.email`. La clé est dans `oeilConfig.formulaire.cle` (`assets/js/config.js`) ; le compte Web3Forms est celui de Valentin, et l'adresse de réception se règle dans le tableau de bord Web3Forms (Linked Emails, puis Settings du formulaire), sans toucher au site. La clé est publique par conception. Tant qu'elle est vide, le formulaire affiche un message d'erreur avec l'adresse e-mail. Le visiteur reçoit la réponse directement (le champ E-mail sert d'adresse de réponse).
