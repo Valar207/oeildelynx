@@ -15,7 +15,7 @@ window.oeilConfig = Object.freeze({
   // La clé (publique, sans risque dans le code) se crée sur web3forms.com avec l'adresse contact.email.
   formulaire: Object.freeze({
     adresseEnvoi: 'https://api.web3forms.com/submit',
-    cle: '',
+    cle: '12a977fa-0328-4d45-968e-6c4f227b1e83',
     objet: 'Message envoyé depuis le site Oeil de Lynx'
   })
 });

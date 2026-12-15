@@ -10,16 +10,17 @@ const PAGES = [
 ];
 
 /* Intercepte Web3Forms ; reponse = null pour compter seulement les envois */
+/* cle : clé injectée à la place de celle de config.js ('' = pas de clé) */
 async function simulerEnvoi(p, reponse, cle = 'cle-de-test') {
   const envois = [];
   await p.route('**/api.web3forms.com/**', async (route) => {
     envois.push(route.request().postDataBuffer().toString());
     await route.fulfill({ status: reponse.ok ? 200 : 400, contentType: 'application/json', body: JSON.stringify({ success: reponse.ok, message: 'test' }) });
   });
-  if (cle !== null) {
+  {
     await p.route('**/assets/js/config.js', async (route) => {
       const r = await route.fetch();
-      await route.fulfill({ response: r, body: (await r.text()).replace("cle: ''", `cle: '${cle}'`) });
+      await route.fulfill({ response: r, body: (await r.text()).replace(/cle: '[^']*'/, `cle: '${cle}'`) });
     });
   }
   return envois;
@@ -101,14 +102,16 @@ for (const mobile of [false, true]) {
 
 test('sans clé Web3Forms : aucun envoi, message d\'erreur avec l\'adresse', async () => {
   const p = await site(false);
-  const envois = await simulerEnvoi(p, { ok: true }, null);
+  const envois = await simulerEnvoi(p, { ok: true }, '');
   await p.reload(); await p.waitForTimeout(500);
   await toucher(p, '[data-tab="contact"]');
   await remplir(p, '#contact');
   await toucher(p, '#contact .contact-envoyer');
-  if (!formulaire.cle) {
-    await p.locator('#contact .contact-statut[data-etat="erreur"]').waitFor();
-    assert.equal(envois.length, 0);
-  }
+  await p.locator('#contact .contact-statut[data-etat="erreur"]').waitFor();
+  assert.equal(envois.length, 0);
   await fin(p);
+});
+
+test('la clé Web3Forms de config.js a le bon format', () => {
+  assert.match(formulaire.cle, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
 });
