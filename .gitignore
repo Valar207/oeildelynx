@@ -9,3 +9,6 @@ __MACOSX/
 photos/*/*
 !photos/*/web/
 assets/source/*.tif
+
+# Fichiers de travail du serveur de test local (wrangler)
+.wrangler/
