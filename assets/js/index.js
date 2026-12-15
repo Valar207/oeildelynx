@@ -55,8 +55,8 @@ const featureGrid = document.querySelector('.feature-grid');
         .map((card) => card.dataset.year)
         .filter((year) => year !== 'undated'))]
         .sort((first, second) => Number(second) - Number(first));
-      const recentYears = availableYears.filter((year) => Number(year) >= 2020);
-      const archivedYears = availableYears.filter((year) => Number(year) < 2020);
+      const recentYears = availableYears.filter((year) => !window.oeilEstArchive(year));
+      const archivedYears = availableYears.filter((year) => window.oeilEstArchive(year));
       const hasUndatedProjects = cards.some((card) => card.dataset.year === 'undated');
       const filters = [
         ...recentYears.map((year) => ({ label: year, year })),
@@ -76,7 +76,7 @@ const featureGrid = document.querySelector('.feature-grid');
           });
           cards.forEach((card) => {
             const matchesYear = year === 'archive'
-              ? card.dataset.year === 'undated' || Number(card.dataset.year) < 2020
+              ? card.dataset.year === 'undated' || window.oeilEstArchive(card.dataset.year)
               : card.dataset.year === year;
             card.hidden = year !== 'all' && !matchesYear;
           });

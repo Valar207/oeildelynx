@@ -1,0 +1,37 @@
+/* Outils communs aux tests (Playwright + Chromium du NAS). */
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+const { chromium, devices } = createRequire('/volume1/Claude/_outils/wrangler/')('playwright-core');
+export { assert };
+export const RACINE = path.resolve(import.meta.dirname, '..');
+export const URL_SITE = (process.env.URL || 'http://127.0.0.1:8801').replace(/\/$/, '');
+
+/* Charge config.js et le catalogue comme le ferait le navigateur, sans navigateur */
+export function charger() {
+  const window = {};
+  vm.runInNewContext(['data/catalogue.js', 'assets/js/config.js'].map(f => fs.readFileSync(path.join(RACINE, f), 'utf8')).join('\n'), { window });
+  return window;
+}
+
+let nav;
+export const ouvrirNavigateur = async () => { nav = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--no-sandbox'] }); };
+export const fermerNavigateur = () => nav.close();
+export async function site(mobile, h = 'index.html') {
+  const { defaultBrowserType, ...iphone } = devices['iPhone 13'];
+  const ctx = await nav.newContext(mobile ? iphone : { viewport: { width: 1366, height: 860 } });
+  const p = await ctx.newPage();
+  p.mobile = mobile; p.erreurs = [];
+  p.setDefaultTimeout(15000);
+  p.on('pageerror', e => p.erreurs.push(String(e)));
+  p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(URL_SITE) && !r.url().includes('favicon')) p.erreurs.push(`${r.status()} ${r.url()}`); });
+  await p.goto(`${URL_SITE}/${h}`); await p.waitForLoadState('domcontentloaded'); await p.waitForTimeout(500);
+  return p;
+}
+/* Toucher sur téléphone, clic sur ordinateur */
+export async function toucher(p, s) { const l = (typeof s === 'string' ? p.locator(s) : s).first(); await (p.mobile ? l.tap() : l.click()); await p.waitForTimeout(400); }
+export async function sansDeborder(p, ou) { const [a, b] = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); assert.ok(a <= b + 1, `${ou} déborde en largeur (${a} px pour ${b})`); }
+/* Fin de test : aucune erreur JavaScript ni fichier manquant */
+export async function fin(p) { assert.deepEqual(p.erreurs, []); await p.context().close(); }

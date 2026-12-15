@@ -9,8 +9,8 @@ const projectKey = new URLSearchParams(window.location.search).get('project');
         .map((entry) => (entry.year ? String(entry.year) : null))
         .filter(Boolean))]
         .sort((first, second) => Number(second) - Number(first));
-      const recentYears = projectYears.filter((year) => Number(year) >= 2020);
-      const archivedYears = projectYears.filter((year) => Number(year) < 2020);
+      const recentYears = projectYears.filter((year) => !window.oeilEstArchive(year));
+      const archivedYears = projectYears.filter((year) => window.oeilEstArchive(year));
       const projectYear = project?.year ? String(project.year) : undefined;
       const hasUndatedProjects = window.oeilCatalogue.some((entry) => !entry.year);
       const yearFilterLinks = [
@@ -24,7 +24,7 @@ const projectKey = new URLSearchParams(window.location.search).get('project');
         link.href = year ? `index.html?year=${encodeURIComponent(year)}` : 'index.html';
         link.textContent = label;
         if (
-          (year === 'archive' && (!projectYear || Number(projectYear) < 2020))
+          (year === 'archive' && window.oeilEstArchive(projectYear))
           || projectYear === year
         ) {
           link.setAttribute('aria-current', 'page');
@@ -109,7 +109,7 @@ const projectKey = new URLSearchParams(window.location.search).get('project');
         if (date) {
           dateLink = document.createElement('a');
           dateLink.className = 'project-date';
-          const filterYear = Number(date) < 2020 ? 'archive' : date;
+          const filterYear = window.oeilEstArchive(date) ? 'archive' : date;
           dateLink.href = `index.html?year=${encodeURIComponent(filterYear)}`;
           dateLink.textContent = date;
           dateLink.setAttribute('aria-label', `Voir les projets de ${date}`);
