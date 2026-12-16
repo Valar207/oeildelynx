@@ -33,9 +33,10 @@ test('admin : config.js relu puis réécrit est identique, et chaque réglage se
   const texte = lire('assets/js/config.js');
   const reglages = D.lireConfig(texte);
   assert.equal(D.ecrireConfig(texte, reglages), texte);
-  const nouveau = { ...reglages, premiereAnneeRecente: 2023, adresse: ['1 rue de l\'Essai', '75000 Paris'], objet: 'Objet d\'essai' };
+  const nouveau = { ...reglages, premiereAnneeRecente: 2023, adresse: ['1 rue de l\'Essai', '75000 Paris'], techniques: ['Sérigraphie', 'Technique d\'essai'], objet: 'Objet d\'essai' };
   const relu = D.lireConfig(D.ecrireConfig(texte, nouveau));
   pareil(relu, nouveau);
+  pareil(D.lireConfig(D.ecrireConfig(texte, { ...reglages, techniques: [] })).techniques, []);
 });
 
 test('admin : la validation refuse les fiches incohérentes', () => {
@@ -69,5 +70,4 @@ test('admin : chaque fiche du catalogue se relit sans perte de champ et se réé
     assert.equal(JSON.stringify(D.ecrireDetails(D.lireDetails(ecrit))), JSON.stringify(ecrit), `${f.key} : écriture instable`);
     assert.equal(JSON.stringify(D.lireDetails(ecrit)), JSON.stringify(D.lireDetails(f.details)), `${f.key} : champs perdus`);
   }
-  assert.ok(D.techniquesConnues(fiches).includes('Sérigraphie'));
 });

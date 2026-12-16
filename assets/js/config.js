@@ -3,6 +3,18 @@ window.oeilConfig = Object.freeze({
   // Première année affichée comme bouton de filtre ; les années antérieures (et les projets sans année) vont dans « Archives ».
   premiereAnneeRecente: 2024,
 
+  // Techniques proposées dans le menu des fiches de l'administration (modifiable dans Réglages). Les fiches gardent leurs propres techniques.
+  techniques: Object.freeze([
+    'Sérigraphie',
+    'Transfert à sec',
+    'Lettrage adhésif',
+    'Peinture au pochoir',
+    'Papier peint',
+    'Impression directe sur support',
+    'Lettres en volume',
+    'Toile tendue'
+  ]),
+
   // Coordonnées affichées dans le bloc Contact (accueil et fiches projet).
   contact: Object.freeze({
     nom: 'Oeil de Lynx',

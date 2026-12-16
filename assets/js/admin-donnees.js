@@ -125,27 +125,23 @@
     return lignes;
   }
 
-  // Techniques déjà employées dans le catalogue, les plus fréquentes d'abord : sert de liste de choix.
-  function techniquesConnues(entries) {
-    const nombre = new Map();
-    for (const f of entries) for (const t of lireDetails(f.details).techniques) nombre.set(t, (nombre.get(t) || 0) + 1);
-    return [...nombre].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'fr')).map(([t]) => t);
-  }
-
   const litteral = (s) => "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\s*\n\s*/g, ' ') + "'";
   const delitteral = (s) => s.replace(/\\(.)/g, '$1');
   const motifTexte = (champ) => new RegExp(`(\\b${champ}:\\s*)${LITTERAL}`);
   const MOTIF_ANNEE = /(\bpremiereAnneeRecente:\s*)(\d+)/;
+  const MOTIF_TECHNIQUES = /(\btechniques:\s*Object\.freeze\(\[)([^\]]*)(\]\))/;
   const MOTIF_ADRESSE = /(\badresse:\s*Object\.freeze\(\[)([^\]]*)(\]\))/;
   const CHAMPS_TEXTE = ['nom', 'telephone', 'email', 'cle', 'objet'];
 
   function lireConfig(texte) {
     const annee = MOTIF_ANNEE.exec(texte);
     const adresse = MOTIF_ADRESSE.exec(texte);
-    if (!annee || !adresse) throw new Error('config.js : structure inattendue (année ou adresse introuvable).');
+    const techniques = MOTIF_TECHNIQUES.exec(texte);
+    if (!annee || !adresse || !techniques) throw new Error('config.js : structure inattendue (année, adresse ou techniques introuvable).');
     const reglages = {
       premiereAnneeRecente: Number(annee[2]),
-      adresse: [...adresse[2].matchAll(new RegExp(LITTERAL, 'g'))].map((m) => delitteral(m[1]))
+      adresse: [...adresse[2].matchAll(new RegExp(LITTERAL, 'g'))].map((m) => delitteral(m[1])),
+      techniques: [...techniques[2].matchAll(new RegExp(LITTERAL, 'g'))].map((m) => delitteral(m[1]))
     };
     for (const champ of CHAMPS_TEXTE) {
       const m = motifTexte(champ).exec(texte);
@@ -159,9 +155,10 @@
     if (!Number.isInteger(reglages.premiereAnneeRecente)) throw new Error('L’année de départ doit être un nombre entier.');
     let resultat = texte.replace(MOTIF_ANNEE, (_, tete) => `${tete}${reglages.premiereAnneeRecente}`);
     resultat = resultat.replace(MOTIF_ADRESSE, (_, tete, __, fin) => `${tete}${reglages.adresse.map(litteral).join(', ')}${fin}`);
+    resultat = resultat.replace(MOTIF_TECHNIQUES, (_, tete, __, fin) => `${tete}${reglages.techniques.length ? `\n    ${reglages.techniques.map(litteral).join(',\n    ')}\n  ` : ''}${fin}`);
     for (const champ of CHAMPS_TEXTE) resultat = resultat.replace(motifTexte(champ), (_, tete) => `${tete}${litteral(reglages[champ])}`);
     return resultat;
   }
 
-  global.oeilAdminDonnees = Object.freeze({ lireCatalogue, ecrireCatalogue, identiques, slug, decouperNom, valider, lireConfig, ecrireConfig, lireDetails, ecrireDetails, normaliserCredit, normaliserTechniques, techniquesConnues });
+  global.oeilAdminDonnees = Object.freeze({ lireCatalogue, ecrireCatalogue, identiques, slug, decouperNom, valider, lireConfig, ecrireConfig, lireDetails, ecrireDetails, normaliserCredit, normaliserTechniques });
 })(window);

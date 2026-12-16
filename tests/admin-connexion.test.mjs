@@ -145,7 +145,7 @@ if (!LIGNE) {
       await p.fill('input[type=search]', 'carmignac-sea-pop-sun');
       await toucher(p, '.liste .ligne button:text("Modifier")');
       await p.locator('.informations').waitFor();
-      assert.equal(await p.locator('.informations textarea:near(:text("Détails"))').count(), 0, 'plus de champ « Détails »');
+      assert.equal(await p.locator('label:has(> span:text("Texte libre"))').count(), 0, 'plus de champ « Texte libre »');
       assert.deepEqual(await p.locator('.techniques-choisies li > span').allInnerTexts(), ['Transfert à sec', 'Peinture au pochoir', 'Lettrage adhésif']);
       assert.equal(await p.locator('.informations input').nth(1).inputValue(), 'Dieter Buchhart et Anna Karina Hofbauer');
       assert.equal(await p.locator('#publier').isDisabled(), true, 'ouvrir une fiche ne la modifie pas');
@@ -159,9 +159,11 @@ if (!LIGNE) {
       const avant = (await (await fetch(`${FAUX_GITHUB}/__journal`)).json()).length;
       await toucher(p, 'button:text("Nouvelle fiche")');
       await p.locator('.informations').waitFor();
-      await p.fill('input[placeholder^="ex. fondation"]', 'essai-champs');
+      assert.equal(await p.locator('label:has(> span:text("Texte libre"))').count(), 0, 'plus de champ « Texte libre »');
+      const photos = p.locator('input[type=file]');
+      assert.equal(await photos.isDisabled(), true, 'photos : il faut d’abord un identifiant');
       await p.locator('label:has(> span:text("Sous-titre")) input').fill('Essai des champs');
-      await p.locator('label:has(> span:text("Texte libre")) textarea').fill('Signalétique de l’essai.');
+      assert.equal(await photos.isDisabled(), false, 'l’identifiant se remplit d’après le sous-titre et active l’envoi de photos');
       const menu = p.locator('select[aria-label="Ajouter une technique"]');
       await menu.selectOption('Sérigraphie');
       await menu.selectOption('Papier peint');
@@ -175,14 +177,20 @@ if (!LIGNE) {
       await credit.fill('© Jane Doe');
       await credit.blur();
       assert.equal(await credit.inputValue(), '©Jane Doe');
+      await toucher(p, 'button:text("Modifier le menu")');
+      const menuReglages = p.locator('.techniques-choisies li > span');
+      assert.deepEqual((await menuReglages.allInnerTexts()).slice(-2), ['Technique inédite', 'Autre inédite'], 'une technique ajoutée rejoint le menu');
+      await toucher(p, 'button[aria-label="Supprimer Autre inédite du menu"]');
+      assert.equal(await p.locator('.techniques-choisies li > span:text("Autre inédite")').count(), 0, 'supprimée du menu');
       await toucher(p, '#publier');
       await p.locator('#notice', { hasText: /Publié|Échec|impossible/ }).waitFor({ timeout: 30000 });
       assert.match(await p.locator('#notice').innerText(), /Publié/);
       const ecritures = (await (await fetch(`${FAUX_GITHUB}/__journal`)).json()).slice(avant).filter((j) => j.methode === 'POST' && j.contenus?.['data/catalogue.js']);
-      const fiche = JSON.parse(ecritures[0].contenus['data/catalogue.js'].match(/window\.oeilCatalogue\s*=\s*(\[[\s\S]*\])\s*;/)[1]).find((f) => f.key === `${annee}-essai-champs`);
+      const config = ecritures[0].contenus['assets/js/config.js'];
+      assert.ok(config.includes("'Technique inédite'") && !config.includes('Autre inédite'), 'config.js : menu des techniques mis à jour');
+      const fiche = JSON.parse(ecritures[0].contenus['data/catalogue.js'].match(/window\.oeilCatalogue\s*=\s*(\[[\s\S]*\])\s*;/)[1]).find((f) => f.key === `${annee}-essai-des-champs`);
       assert.deepEqual(fiche.details, [
         String(annee),
-        'Signalétique de l’essai.',
         'Technique(s) : Sérigraphie - Papier peint - Technique inédite - Autre inédite',
         'Commissariat : Anne Dupont et Paul Martin',
         'Crédit photographique : ©Jane Doe'

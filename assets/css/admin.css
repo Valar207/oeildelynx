@@ -121,6 +121,8 @@ button.retour { margin-bottom: var(--space-1); }
 .techniques-choisies li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .techniques-choisies li > span { flex: 1 1 10em; overflow-wrap: anywhere; }
 .techniques-choisies button { padding: 4px 9px; font-size: 0.8rem; }
+.technique-menu { display: flex; flex-wrap: wrap; gap: 6px; }
+.technique-menu select { flex: 1 1 14em; width: auto; }
 .technique-nouvelle { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .technique-nouvelle input { flex: 1 1 12em; width: auto; }
 

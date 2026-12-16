@@ -302,6 +302,12 @@
     const etatAjout = h('p', { class: 'aide', role: 'status' });
     let champAnnee;
     let champSlug;
+    let slugManuel = false;
+    const slugAuto = () => {
+      if (!nouvelle || slugManuel || fiche.photos?.length) return;
+      champSlug.value = D.slug([fiche.titre, fiche.sous_titre].filter(Boolean).join(' '));
+      recalculer();
+    };
     const cleValide = () => !nouvelle || RE_CLE.test(fiche.key);
     const recalculer = () => {
       if (!nouvelle) return;
@@ -314,7 +320,7 @@
       const choisis = [...e.target.files];
       e.target.value = '';
       champFichiers.disabled = true;
-      await ajouterPhotos(fiche, choisis, etatAjout);
+      try { await ajouterPhotos(fiche, choisis, etatAjout); } catch (erreur) { notifier(`Échec de l’ajout des photos : ${erreur.message}`, 'erreur'); }
       rendrePhotos();
       majBarre();
     } });
@@ -352,7 +358,7 @@
       majBarre();
     } });
     if (nouvelle) {
-      champSlug = h('input', { type: 'text', placeholder: 'ex. fondation-carmignac', oninput: () => { recalculer(); majBarre(); } });
+      champSlug = h('input', { type: 'text', placeholder: 'ex. fondation-carmignac', oninput: () => { slugManuel = true; recalculer(); majBarre(); } });
     }
     const champsDetails = D.lireDetails(fiche.details);
     if (nouvelle && !fiche.details.length) { champsDetails.date = String(fiche.year ?? ''); fiche.details = D.ecrireDetails(champsDetails); }
@@ -365,10 +371,11 @@
     function rendreTechniques() {
       const choisies = champsDetails.techniques;
       const dejaChoisie = (t) => choisies.some((c) => c.toLocaleLowerCase('fr') === t.toLocaleLowerCase('fr'));
-      const connues = D.techniquesConnues(etat.entries).filter((t) => !dejaChoisie(t));
+      const connues = etat.reglages.techniques.filter((t) => !dejaChoisie(t));
       const ajouter = (texte) => {
         for (const t of D.normaliserTechniques(texte)) {
-          const connue = D.techniquesConnues(etat.entries).find((k) => k.toLocaleLowerCase('fr') === t.toLocaleLowerCase('fr'));
+          const connue = etat.reglages.techniques.find((k) => k.toLocaleLowerCase('fr') === t.toLocaleLowerCase('fr'));
+          if (!connue) etat.reglages.techniques.push(t);
           if (!dejaChoisie(t)) choisies.push(connue || t);
         }
         nouvelleTechnique = false;
@@ -380,7 +387,7 @@
       } },
       h('option', { value: '' }, 'Ajouter une technique…'),
       connues.map((t) => h('option', { value: t }, t)),
-      h('option', { value: '__nouvelle__' }, 'Autre technique (à ajouter à la liste)…'));
+      h('option', { value: '__nouvelle__' }, 'Autre technique (ajoutée au menu)…'));
       const saisie = h('input', { type: 'text', placeholder: 'Nom de la technique', 'aria-label': 'Nouvelle technique', onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); ajouter(saisie.value); } } });
       zoneTechniques.replaceChildren(
         choisies.length ? h('ol', { class: 'techniques-choisies' }, choisies.map((t, index) => h('li', {},
@@ -388,7 +395,7 @@
           bouton('←', () => { deplacer(choisies, index, -1); majDetails(); rendreTechniques(); }, { 'aria-label': `Monter ${t}`, disabled: index === 0 }),
           bouton('→', () => { deplacer(choisies, index, 1); majDetails(); rendreTechniques(); }, { 'aria-label': `Descendre ${t}`, disabled: index === choisies.length - 1 }),
           bouton('Retirer', () => { choisies.splice(index, 1); majDetails(); rendreTechniques(); }, { class: 'danger', 'aria-label': `Retirer ${t}` })))) : null,
-        menu,
+        h('div', { class: 'technique-menu' }, menu, bouton('Modifier le menu', () => { vue = { nom: 'reglages', recherche: '' }; afficher(); })),
         nouvelleTechnique ? h('div', { class: 'technique-nouvelle' }, saisie, bouton('Ajouter', () => ajouter(saisie.value)), bouton('Annuler', () => { nouvelleTechnique = false; rendreTechniques(); })) : null);
     }
     rendreTechniques();
@@ -397,16 +404,16 @@
       h('h2', {}, fiche.sous_titre || 'Nouvelle fiche'),
       h('div', { class: 'grille-champs' },
         champ('Année', champAnnee, nouvelle ? null : 'Non modifiable (elle fait partie de la clé et du dossier photos).'),
-        nouvelle ? champ('Identifiant (slug)', champSlug, 'Lettres, chiffres et tirets. Non modifiable après ajout de photos.') : null,
+        nouvelle ? champ('Identifiant (slug)', champSlug, 'Rempli d’après le titre et le sous-titre, modifiable. Lettres, chiffres et tirets. Non modifiable après ajout de photos.') : null,
         champ('Clé', h('p', { class: 'cle' }, apercuCle)),
         champ('Date d’ouverture', h('input', { type: 'date', value: fiche.openingDate || '', oninput: (e) => { if (e.target.value) fiche.openingDate = e.target.value; else delete fiche.openingDate; majBarre(); } })),
-        champ('Titre (lieu / institution, facultatif)', h('input', { type: 'text', value: fiche.titre || '', oninput: texte('titre', true) })),
-        champ('Sous-titre', h('input', { type: 'text', value: fiche.sous_titre || '', oninput: texte('sous_titre', false) }))),
+        champ('Titre (lieu / institution, facultatif)', h('input', { type: 'text', value: fiche.titre || '', oninput: (e) => { texte('titre', true)(e); slugAuto(); } })),
+        champ('Sous-titre', h('input', { type: 'text', value: fiche.sous_titre || '', oninput: (e) => { texte('sous_titre', false)(e); slugAuto(); } }))),
       h('fieldset', { class: 'informations' },
         h('legend', {}, 'Informations affichées sur la fiche'),
         champ('Date affichée', champDate, 'Généralement l’année (ex. 2026). Laisser vide pour ne rien afficher.'),
-        champ('Texte libre (une ligne par ligne affichée)', h('textarea', { rows: '3', oninput: (e) => { champsDetails.texte = e.target.value.split('\n').map((l) => l.trim()).filter(Boolean); majDetails(); } }, champsDetails.texte.join('\n')), 'Description du projet, sans étiquette.'),
-        champ('Technique(s)', zoneTechniques, 'Choisir dans la liste ou ajouter une nouvelle technique. Elles s’affichent séparées par un tiret (ex. Sérigraphie - Papier peint).'),
+        champsDetails.texte.length ? champ('Texte existant (affiché sur la fiche)', h('textarea', { rows: '3', oninput: (e) => { champsDetails.texte = e.target.value.split('\n').map((l) => l.trim()).filter(Boolean); majDetails(); } }, champsDetails.texte.join('\n')), 'Ancien texte de la fiche, conservé ; effacer le contenu pour le supprimer.') : null,
+        champ('Technique(s)', zoneTechniques, 'Choisir dans le menu ou ajouter une nouvelle technique (elle rejoint le menu). Elles s’affichent séparées par un tiret (ex. Sérigraphie - Papier peint).'),
         ligneLibre('commissariat', 'Commissariat', 'Texte libre, ex. Anne Dupont et Paul Martin.'),
         ligneLibre('scenographie', 'Scénographie', 'Texte libre.'),
         ligneLibre('graphisme', 'Graphisme', 'Texte libre.'),
@@ -414,11 +421,33 @@
         champsDetails.autres.length ? champ('Autres lignes (conservées, non affichées)', h('textarea', { rows: '3', oninput: (e) => { champsDetails.autres = e.target.value.split('\n').map((l) => l.trim()).filter(Boolean); majDetails(); } }, champsDetails.autres.join('\n')), 'Lignes d’anciennes fiches que le site n’affiche pas ; les supprimer ici si elles sont inutiles.') : null),
       h('h3', {}, 'Photos'),
       h('p', { class: 'aide' }, 'Seule la version web (2560 px, JPEG), générée ici, est envoyée ; les originaux restent sur votre ordinateur. Une photo retirée est supprimée du dépôt.'),
-      champ('Ajouter des photos', champFichiers),
+      champ('Ajouter des photos', champFichiers, nouvelle ? 'Disponible dès que l’année et l’identifiant (ou le sous-titre) sont renseignés.' : null),
       etatAjout,
       grille);
     rendrePhotos();
     return formulaire;
+  }
+
+  function zoneListeTechniques() {
+    const zoneListe = h('div', {});
+    const rendre = () => {
+      const liste = etat.reglages.techniques;
+      const saisie = h('input', { type: 'text', placeholder: 'Nouvelle technique', 'aria-label': 'Nouvelle technique du menu', onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); ajouter(); } } });
+      function ajouter() {
+        for (const t of D.normaliserTechniques(saisie.value)) if (!liste.some((k) => k.toLocaleLowerCase('fr') === t.toLocaleLowerCase('fr'))) liste.push(t);
+        majBarre();
+        rendre();
+      }
+      zoneListe.replaceChildren(
+        liste.length ? h('ul', { class: 'techniques-choisies' }, liste.map((t, index) => h('li', {},
+          h('span', {}, t),
+          bouton('←', () => { deplacer(liste, index, -1); majBarre(); rendre(); }, { 'aria-label': `Monter ${t}`, disabled: index === 0 }),
+          bouton('→', () => { deplacer(liste, index, 1); majBarre(); rendre(); }, { 'aria-label': `Descendre ${t}`, disabled: index === liste.length - 1 }),
+          bouton('Supprimer du menu', () => { liste.splice(index, 1); majBarre(); rendre(); }, { class: 'danger', 'aria-label': `Supprimer ${t} du menu` })))) : h('p', { class: 'aide' }, 'Menu vide.'),
+        h('div', { class: 'technique-nouvelle' }, saisie, bouton('Ajouter au menu', ajouter)));
+    };
+    rendre();
+    return zoneListe;
   }
 
   function vueReglages() {
@@ -428,6 +457,9 @@
       h('h2', {}, 'Réglages du site'),
       h('h3', {}, 'Catalogue'),
       champ('Première année avec son bouton de filtre', saisie('premiereAnneeRecente', 'number'), 'Les années antérieures et les projets sans année vont dans « Archives ».'),
+      h('h3', {}, 'Techniques proposées dans les fiches'),
+      h('p', { class: 'aide' }, 'Menu des fiches. Supprimer une technique du menu ne la retire pas des fiches qui l’utilisent déjà.'),
+      zoneListeTechniques(),
       h('h3', {}, 'Contact'),
       h('div', { class: 'grille-champs' },
         champ('Nom', saisie('nom')),
