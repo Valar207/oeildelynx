@@ -46,7 +46,7 @@
       vues.add(f.key);
       if (!f.sous_titre) erreurs.push(`${etiquette} : sous-titre manquant`);
       if (!Array.isArray(f.details) || !f.details.length || !f.details.every((d) => typeof d === 'string' && d.trim())) {
-        erreurs.push(`${etiquette} : au moins une ligne de détails est nécessaire`);
+        erreurs.push(`${etiquette} : renseigner au moins un champ d’information (date, texte, technique…)`);
       }
       if (!Number.isInteger(f.year)) erreurs.push(`${etiquette} : année manquante`);
       else if (f.key && !f.key.startsWith(`${f.year}-`)) erreurs.push(`${etiquette} : la clé ne commence pas par l’année ${f.year}`);
@@ -60,6 +60,76 @@
       }
     });
     return erreurs;
+  }
+
+  // ---------- Détails d'une fiche : champs de la page d'administration <-> lignes de `details` ----------
+  // Le catalogue garde `details` (liste de lignes) : c'est ce que lit project.js. Les champs n'en sont qu'une vue.
+  // Lignes produites : date, texte libre, autres lignes conservées (à cette place, comme le texte libre qu'elles
+  // peuvent encadrer), « Technique(s) : A - B », « Commissariat : … », « Scénographie : … », « Graphisme : … »,
+  // « Crédit photographique : ©… ».
+  const ETIQUETTES = {
+    'technique(s)': 'techniques', techniques: 'techniques', 'marché': 'techniques',
+    commissariat: 'commissariat', commissaire: 'commissariat',
+    'scénographie': 'scenographie', graphisme: 'graphisme',
+    'crédit photographique': 'credit'
+  };
+  const SEPARATEUR_TECHNIQUES = ' - ';
+  const RE_TIRET = /\s+[-–—]\s+/;
+  const RE_ANNEE = /(?:19|20)\d{2}/;
+  const decouperLigne = (ligne) => { const m = /^([^:]+?)\s*:\s*(.*)$/.exec(ligne); return m ? { nom: m[1].trim(), valeur: m[2].trim() } : null; };
+  const typeLigne = (ligne) => { const e = decouperLigne(ligne); return e ? ETIQUETTES[e.nom.toLocaleLowerCase('fr')] || 'autre' : null; };
+  const nettoyer = (texte) => String(texte).replace(/\s+/g, ' ').trim().replace(/[;,.\s]+$/u, '');
+  const majuscule = (texte) => (texte ? texte[0].toLocaleUpperCase('fr') + texte.slice(1) : texte);
+
+  // Crédit photographique : ©Nom, jamais « © Nom », © toujours présent (©Adagp, Paris, <année> reste tel quel).
+  function normaliserCredit(texte) {
+    const valeur = nettoyer(texte).replace(/©\s*/g, '©');
+    return valeur && !valeur.startsWith('©') ? `©${valeur}` : valeur;
+  }
+
+  // Une technique saisie : phrase courte avec majuscule initiale ; « A - B » en donne deux (le tiret sépare les techniques).
+  const normaliserTechniques = (texte) => String(texte).split(RE_TIRET).map((t) => majuscule(nettoyer(t))).filter(Boolean);
+
+  function lireDetails(details) {
+    const lignes = (Array.isArray(details) ? details : []).map((l) => String(l).trim()).filter(Boolean);
+    const champs = { date: '', texte: [], techniques: [], commissariat: '', scenographie: '', graphisme: '', autres: [], credit: '' };
+    if (lignes.length && typeLigne(lignes[0]) === null && RE_ANNEE.test(lignes[0])) champs.date = lignes.shift();
+    const valeurs = { commissariat: [], scenographie: [], graphisme: [], credit: [] };
+    for (let i = 0; i < lignes.length;) {
+      const debut = i++;
+      const type = typeLigne(lignes[debut]);
+      if (type === null) { champs.texte.push(lignes[debut]); continue; }
+      while (i < lignes.length && typeLigne(lignes[i]) === null) i++;
+      const bloc = lignes.slice(debut, i);
+      if (type === 'autre') { champs.autres.push(...bloc); continue; }
+      const suite = [decouperLigne(bloc[0]).valeur, ...bloc.slice(1)].filter(Boolean);
+      if (type === 'techniques') for (const v of suite) champs.techniques.push(...v.split(RE_TIRET).map(nettoyer).filter(Boolean));
+      else valeurs[type].push(...suite.map(nettoyer).filter(Boolean));
+    }
+    for (const [type, liste] of Object.entries(valeurs)) champs[type] = liste.join(', ');
+    return champs;
+  }
+
+  function ecrireDetails(champs) {
+    const lignes = [];
+    const ajouter = (etiquette, valeur) => { if (valeur) lignes.push(`${etiquette} : ${valeur}`); };
+    const date = String(champs.date || '').trim();
+    if (date) lignes.push(date);
+    for (const l of champs.texte || []) if (String(l).trim()) lignes.push(String(l).trim());
+    for (const l of champs.autres || []) if (String(l).trim()) lignes.push(String(l).trim());
+    ajouter('Technique(s)', (champs.techniques || []).map(nettoyer).filter(Boolean).join(SEPARATEUR_TECHNIQUES));
+    ajouter('Commissariat', nettoyer(champs.commissariat || ''));
+    ajouter('Scénographie', nettoyer(champs.scenographie || ''));
+    ajouter('Graphisme', nettoyer(champs.graphisme || ''));
+    ajouter('Crédit photographique', normaliserCredit(champs.credit || ''));
+    return lignes;
+  }
+
+  // Techniques déjà employées dans le catalogue, les plus fréquentes d'abord : sert de liste de choix.
+  function techniquesConnues(entries) {
+    const nombre = new Map();
+    for (const f of entries) for (const t of lireDetails(f.details).techniques) nombre.set(t, (nombre.get(t) || 0) + 1);
+    return [...nombre].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'fr')).map(([t]) => t);
   }
 
   const litteral = (s) => "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\s*\n\s*/g, ' ') + "'";
@@ -93,5 +163,5 @@
     return resultat;
   }
 
-  global.oeilAdminDonnees = Object.freeze({ lireCatalogue, ecrireCatalogue, identiques, slug, decouperNom, valider, lireConfig, ecrireConfig });
+  global.oeilAdminDonnees = Object.freeze({ lireCatalogue, ecrireCatalogue, identiques, slug, decouperNom, valider, lireConfig, ecrireConfig, lireDetails, ecrireDetails, normaliserCredit, normaliserTechniques, techniquesConnues });
 })(window);

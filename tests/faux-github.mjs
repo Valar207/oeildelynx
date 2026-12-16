@@ -20,7 +20,7 @@ const serveur = http.createServer(async (req, res) => {
   let corps = '';
   for await (const morceau of req) corps += morceau;
   const donnees = corps ? JSON.parse(corps) : {};
-  journal.push({ methode: req.method, url: req.url, autorisation: req.headers.authorization, taille: corps.length, chemins: Array.isArray(donnees.tree) ? donnees.tree.map((n) => n.path) : undefined });
+  journal.push({ methode: req.method, url: req.url, autorisation: req.headers.authorization, taille: corps.length, chemins: Array.isArray(donnees.tree) ? donnees.tree.map((n) => n.path) : undefined, contenus: Array.isArray(donnees.tree) ? Object.fromEntries(donnees.tree.filter((n) => typeof n.content === 'string').map((n) => [n.path, n.content])) : undefined });
   if (req.headers.authorization !== `Bearer ${JETON}`) return envoyer(401, { message: 'Bad credentials' });
   if (!req.url.startsWith(PREFIXE)) return envoyer(404, { message: 'Not Found' });
   const [chemin] = req.url.slice(PREFIXE.length).split('?');

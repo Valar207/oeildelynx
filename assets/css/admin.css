@@ -45,6 +45,7 @@ h3 { margin-top: var(--space-2); font-size: 1.3rem; color: var(--gold); }
 .champ small, .aide { color: var(--muted); font-size: 0.8rem; opacity: 0.85; }
 
 input,
+select,
 textarea {
   width: 100%;
   padding: 9px 12px;
@@ -56,6 +57,7 @@ textarea {
 }
 
 input:focus-visible,
+select:focus-visible,
 textarea:focus-visible,
 button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 input:disabled { opacity: 0.55; }
@@ -112,6 +114,15 @@ button.retour { margin-bottom: var(--space-1); }
 
 .grille-champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 var(--space-1); }
 .cle { margin: 0; padding: 9px 0; overflow-wrap: anywhere; }
+
+.informations { margin: 0 0 var(--space-1); padding: var(--space-1); border: 1px solid var(--line); border-radius: var(--radius); }
+.informations legend { padding: 0 6px; color: var(--gold); }
+.techniques-choisies { margin: 0 0 var(--space-1); padding: 0; list-style: none; display: grid; gap: 6px; }
+.techniques-choisies li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.techniques-choisies li > span { flex: 1 1 10em; overflow-wrap: anywhere; }
+.techniques-choisies button { padding: 4px 9px; font-size: 0.8rem; }
+.technique-nouvelle { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.technique-nouvelle input { flex: 1 1 12em; width: auto; }
 
 .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-1); margin-top: var(--space-1); }
 .photos figure { margin: 0; display: grid; gap: 6px; align-content: start; }

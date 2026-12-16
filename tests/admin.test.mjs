@@ -52,3 +52,22 @@ test('admin : clés et noms de fichiers sûrs', () => {
   assert.equal(D.slug('Château d’Aubenas — Été 2026'), 'chateau-d-aubenas-ete-2026');
   assert.deepEqual({ ...D.decouperNom('Ma photo (1).HEIC') }, { radical: 'Ma-photo-1', extension: '.heic' });
 });
+
+test('admin : détails en champs, règles de saisie appliquées à l’écriture', () => {
+  const champs = D.lireDetails(['2026', 'Une phrase.', 'Techniques : Sérigraphie - papier peint', 'commissariat : A', 'B', 'Crédit photographique : Jane Doe', 'Direction :']);
+  pareil(champs, { date: '2026', texte: ['Une phrase.'], techniques: ['Sérigraphie', 'papier peint'], commissariat: 'A, B', scenographie: '', graphisme: '', autres: ['Direction :'], credit: 'Jane Doe' });
+  pareil(D.ecrireDetails({ ...champs, techniques: ['Sérigraphie', 'Papier peint'] }), ['2026', 'Une phrase.', 'Direction :', 'Technique(s) : Sérigraphie - Papier peint', 'Commissariat : A, B', 'Crédit photographique : ©Jane Doe']);
+  assert.equal(D.normaliserCredit('© Aurélien Mole. ©Adagp, Paris, 2026'), '©Aurélien Mole. ©Adagp, Paris, 2026');
+  assert.equal(D.normaliserCredit(' Jane  Doe, '), '©Jane Doe');
+  pareil(D.normaliserTechniques(' papier peint - Lettrage adhésif.'), ['Papier peint', 'Lettrage adhésif']);
+});
+
+test('admin : chaque fiche du catalogue se relit sans perte de champ et se réécrit de façon stable', () => {
+  const fiches = D.lireCatalogue(lire('data/catalogue.js')).entries;
+  for (const f of fiches) {
+    const ecrit = D.ecrireDetails(D.lireDetails(f.details));
+    assert.equal(JSON.stringify(D.ecrireDetails(D.lireDetails(ecrit))), JSON.stringify(ecrit), `${f.key} : écriture instable`);
+    assert.equal(JSON.stringify(D.lireDetails(ecrit)), JSON.stringify(D.lireDetails(f.details)), `${f.key} : champs perdus`);
+  }
+  assert.ok(D.techniquesConnues(fiches).includes('Sérigraphie'));
+});

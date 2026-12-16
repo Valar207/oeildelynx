@@ -126,3 +126,68 @@ if (!LIGNE) {
     await fin(p);
   });
 }
+
+if (!LIGNE) {
+  const connecter = async (mobile) => {
+    const p = await site(mobile, 'admin.html', '#identifiant');
+    await p.fill('#identifiant', COMPTE.identifiant);
+    await p.fill('#motdepasse', COMPTE.motdepasse);
+    await toucher(p, '.connexion button[type=submit]');
+    await p.locator('.liste .ligne').first().waitFor();
+    return p;
+  };
+
+  for (const mobile of [false, true]) {
+    const ecran = mobile ? 'iPhone' : 'ordinateur';
+
+    test(`${ecran} : fiche existante, champs remplis selon les règles et rien de modifié à l’ouverture`, async () => {
+      const p = await connecter(mobile);
+      await p.fill('input[type=search]', 'carmignac-sea-pop-sun');
+      await toucher(p, '.liste .ligne button:text("Modifier")');
+      await p.locator('.informations').waitFor();
+      assert.equal(await p.locator('.informations textarea:near(:text("Détails"))').count(), 0, 'plus de champ « Détails »');
+      assert.deepEqual(await p.locator('.techniques-choisies li > span').allInnerTexts(), ['Transfert à sec', 'Peinture au pochoir', 'Lettrage adhésif']);
+      assert.equal(await p.locator('.informations input').nth(1).inputValue(), 'Dieter Buchhart et Anna Karina Hofbauer');
+      assert.equal(await p.locator('#publier').isDisabled(), true, 'ouvrir une fiche ne la modifie pas');
+      await sansDeborder(p, 'fiche admin');
+      await fin(p);
+    });
+
+    test(`${ecran} : nouvelle fiche, techniques par menu, crédit en ©, lignes normalisées à la publication`, async () => {
+      const p = await connecter(mobile);
+      const annee = new Date().getFullYear();
+      const avant = (await (await fetch(`${FAUX_GITHUB}/__journal`)).json()).length;
+      await toucher(p, 'button:text("Nouvelle fiche")');
+      await p.locator('.informations').waitFor();
+      await p.fill('input[placeholder^="ex. fondation"]', 'essai-champs');
+      await p.locator('label:has(> span:text("Sous-titre")) input').fill('Essai des champs');
+      await p.locator('label:has(> span:text("Texte libre")) textarea').fill('Signalétique de l’essai.');
+      const menu = p.locator('select[aria-label="Ajouter une technique"]');
+      await menu.selectOption('Sérigraphie');
+      await menu.selectOption('Papier peint');
+      await menu.selectOption('__nouvelle__');
+      await p.locator('input[aria-label="Nouvelle technique"]').fill('technique inédite - Autre inédite');
+      await p.keyboard.press('Enter');
+      assert.deepEqual(await p.locator('.techniques-choisies li > span').allInnerTexts(), ['Sérigraphie', 'Papier peint', 'Technique inédite', 'Autre inédite']);
+      assert.equal(await menu.locator('option', { hasText: 'Sérigraphie' }).count(), 0, 'une technique choisie n’est plus proposée');
+      await p.locator('label:has(> span:text("Commissariat")) input').fill('Anne Dupont et Paul Martin. ');
+      const credit = p.locator('label:has(> span:text("Crédit photographique")) input');
+      await credit.fill('© Jane Doe');
+      await credit.blur();
+      assert.equal(await credit.inputValue(), '©Jane Doe');
+      await toucher(p, '#publier');
+      await p.locator('#notice', { hasText: /Publié|Échec|impossible/ }).waitFor({ timeout: 30000 });
+      assert.match(await p.locator('#notice').innerText(), /Publié/);
+      const ecritures = (await (await fetch(`${FAUX_GITHUB}/__journal`)).json()).slice(avant).filter((j) => j.methode === 'POST' && j.contenus?.['data/catalogue.js']);
+      const fiche = JSON.parse(ecritures[0].contenus['data/catalogue.js'].match(/window\.oeilCatalogue\s*=\s*(\[[\s\S]*\])\s*;/)[1]).find((f) => f.key === `${annee}-essai-champs`);
+      assert.deepEqual(fiche.details, [
+        String(annee),
+        'Signalétique de l’essai.',
+        'Technique(s) : Sérigraphie - Papier peint - Technique inédite - Autre inédite',
+        'Commissariat : Anne Dupont et Paul Martin',
+        'Crédit photographique : ©Jane Doe'
+      ]);
+      await fin(p);
+    });
+  }
+}
