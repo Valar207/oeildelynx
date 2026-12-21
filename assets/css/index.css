@@ -114,17 +114,6 @@
         border-color: var(--line);
       }
 
-      .hero {
-        padding: var(--space-4) 0;
-      }
-
-      .hero-inner {
-        display: grid;
-        grid-template-columns: 1.05fr 1fr;
-        gap: var(--space-3);
-        align-items: center;
-      }
-
       .eyebrow {
         display: inline-flex;
         align-items: center;
@@ -146,151 +135,6 @@
         border-radius: 50%;
         background: var(--gold);
         box-shadow: 0 0 0 5px rgba(181,141,89,0.14);
-      }
-
-      h1 {
-        font-family: "Cormorant Garamond", serif;
-        font-size: clamp(3.5rem, 5vw, 6.3rem);
-        line-height: 0.9;
-        margin: var(--space-2) 0 var(--space-1);
-        letter-spacing: -0.04em;
-        font-weight: 600;
-      }
-
-      .lead {
-        max-width: 580px;
-        font-size: 1.05rem;
-        line-height: 1.8;
-        color: var(--muted);
-      }
-
-      .hero-actions {
-        display: flex;
-        align-items: center;
-        gap: var(--space-1-5);
-        margin-top: var(--space-2);
-      }
-
-      .primary-btn,
-      .secondary-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: var(--space-4);
-        padding: 0 var(--space-2);
-        border-radius: 999px;
-        font-size: 0.79rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        transition: 0.25s ease;
-      }
-
-      .primary-btn {
-        background: linear-gradient(135deg, var(--gold-soft), var(--gold));
-        color: #1a140f;
-        box-shadow: var(--shadow);
-      }
-
-      .primary-btn:hover {
-        transform: translateY(-1px);
-      }
-
-      .secondary-btn {
-        border: 1px solid var(--line);
-        background: rgba(255,255,255,0.03);
-        color: var(--ink);
-      }
-
-      .secondary-btn:hover {
-        border-color: var(--gold-soft);
-        color: var(--gold-soft);
-      }
-
-      .hero-visual {
-        position: relative;
-        min-height: 680px;
-      }
-
-      .visual-card {
-        position: absolute;
-        border-radius: 28px;
-        overflow: hidden;
-        box-shadow: var(--shadow);
-        background: #ddd;
-      }
-
-      .visual-card.large {
-        inset: var(--space-4) var(--space-4) var(--space-4) 0;
-        background: linear-gradient(135deg, rgba(0,0,0,0.1), rgba(0,0,0,0.2)),
-          url('../../photos/2025-kandinsky-musique-des-couleurs/web/Philharmonie_Expo-Kandinsky_2025-2026_by_Joachim-Bertrand_-11.jpg') center/cover no-repeat;
-      }
-
-      .visual-card.small {
-        width: 230px;
-        height: 260px;
-        right: 0;
-        bottom: 0;
-        background: linear-gradient(180deg, rgba(19,19,19,0.1), rgba(19,19,19,0.35)),
-          url('../../photos/2026-abbaye-de-sablonceaux/web/abbaye-de-sablonceaux-01.jpg') center/cover no-repeat;
-      }
-
-      .floating-label {
-        position: absolute;
-        left: 24px;
-        bottom: 24px;
-        background: rgba(20, 18, 16, 0.7);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255,255,255,0.08);
-        border-radius: 18px;
-        padding: var(--space-1-5);
-        width: min(260px, 72%);
-        color: var(--ink);
-      }
-
-      .floating-label strong {
-        display: block;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        font-size: 0.66rem;
-        color: var(--muted);
-        margin-bottom: 6px;
-      }
-
-      .floating-label span {
-        display: block;
-        font-family: "Cormorant Garamond", serif;
-        font-size: clamp(1.5rem, 2vw, 2rem);
-        line-height: 1.1;
-      }
-
-      .stats {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: var(--space-1);
-        margin-top: var(--space-2);
-      }
-
-      .stat {
-        background: rgba(255,255,255,0.02);
-        border: 1px solid var(--line);
-        border-radius: 24px;
-        padding: var(--space-1-5);
-      }
-
-      .stat strong {
-        display: block;
-        font-size: clamp(1.8rem, 2.3vw, 2.7rem);
-        font-family: "Cormorant Garamond", serif;
-      }
-
-      .stat span {
-        display: block;
-        margin-top: var(--space-1);
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        font-size: 0.7rem;
-        color: var(--muted);
       }
 
       section {
@@ -591,13 +435,8 @@
           grid-template-columns: repeat(5, minmax(0, 1fr));
         }
 
-        .hero-inner,
         .studio {
           grid-template-columns: 1fr;
-        }
-
-        .hero-visual {
-          min-height: 520px;
         }
 
         .section-heading,
@@ -658,27 +497,8 @@
       }
 
       @media (max-width: 620px) {
-        .stats,
         .mini-grid {
           grid-template-columns: 1fr;
-        }
-
-        .hero {
-          padding-top: var(--space-2);
-        }
-
-        h1 {
-          font-size: 3.4rem;
-        }
-
-        .hero-actions {
-          flex-direction: column;
-          align-items: stretch;
-        }
-
-        .primary-btn,
-        .secondary-btn {
-          width: 100%;
         }
       }
 

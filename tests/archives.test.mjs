@@ -38,13 +38,14 @@ for (const mobile of [false, true]) {
     await fin(p);
   });
 
-  // Bug « page fantôme » : au clic sur le logo, l'ancien bandeau d'accueil s'affichait le temps que index.js s'exécute.
+  // Bug « page fantôme » : au clic sur le logo, l'ancien bandeau d'accueil s'affichait le temps que index.js s'exécute ; il est désormais retiré du HTML.
   test(`${ecran} : accueil sans page fantôme avant le script (clic sur le logo)`, async () => {
     const p = await site(mobile);
     // index.js bloqué : la page reste dans l'état où le visiteur la voit avant que le script ne s'exécute.
     await p.route('**/assets/js/index.js', r => r.abort());
     await Promise.all([p.waitForEvent('load'), toucher(p, '.brand')]);
-    assert.equal(await p.locator('.hero').isVisible(), false, 'le bandeau d’accueil apparaît avant le script');
+    assert.equal(await p.locator('.hero, [data-panel="accueil"]').count(), 0, 'l’ancien bandeau d’accueil est encore dans la page');
+    assert.doesNotMatch(await p.content(), /Le regard qui donne vie/, 'le texte de l’ancien bandeau est encore dans la page');
     assert.equal(await p.locator('[data-panel="references"]').isVisible(), true, 'les projets ne sont pas affichés d’emblée');
     // Ignorés : index.js bloqué exprès, et le fondu entre pages (@view-transition) que Chromium de test abandonne déjà avant ce correctif.
     p.erreurs = p.erreurs.filter(e => !e.includes('index.js') && !e.includes('ViewTransition opt-in disabled'));
