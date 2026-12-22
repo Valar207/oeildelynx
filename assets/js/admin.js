@@ -253,7 +253,6 @@
         h('div', { id: 'notice', class: 'notice', role: 'status' }),
         h('p', { id: 'resume' }),
         h('div', { class: 'barre-actions' },
-          h('input', { type: 'text', id: 'message', placeholder: 'Note sur cette publication (facultatif)', 'aria-label': 'Note sur cette publication' }),
           bouton('Tout annuler', async () => { if (confirm('Abandonner toutes les modifications en attente ?')) await ouvrirSession(); }, { id: 'annuler' }),
           bouton('Publier sur le site', publier, { id: 'publier', class: 'principal' }))));
     majBarre();
@@ -377,7 +376,7 @@
     if (nouvelle && !fiche.details.length) { champsDetails.date = String(fiche.year ?? ''); fiche.details = D.ecrireDetails(champsDetails); }
     const majDetails = () => { fiche.details = D.ecrireDetails(champsDetails); majBarre(); };
     const champDate = h('input', { type: 'text', value: champsDetails.date, placeholder: 'ex. 2026', oninput: (e) => { champsDetails.date = e.target.value; majDetails(); } });
-    const ligneLibre = (cle, libelle, aide) => champ(libelle, h('input', { type: 'text', value: champsDetails[cle], oninput: (e) => { champsDetails[cle] = e.target.value; majDetails(); } }), aide);
+    const ligneLibre = (cle, libelle, exemple) => champ(libelle, h('input', { type: 'text', value: champsDetails[cle], placeholder: exemple, oninput: (e) => { champsDetails[cle] = e.target.value; majDetails(); } }));
     const champCredit = h('input', { type: 'text', value: champsDetails.credit, placeholder: 'ex. Blandine Soulage', oninput: (e) => { champsDetails.credit = e.target.value; majDetails(); }, onchange: (e) => { e.target.value = D.normaliserCredit(e.target.value); } });
     const zoneTechniques = h('div', {});
     let nouvelleTechnique = false;
@@ -389,7 +388,11 @@
         for (const t of D.normaliserTechniques(texte)) {
           const connue = etat.reglages.techniques.find((k) => k.toLocaleLowerCase('fr') === t.toLocaleLowerCase('fr'));
           if (!connue) etat.reglages.techniques.push(t);
-          if (!dejaChoisie(t)) choisies.push(connue || t);
+          if (dejaChoisie(t)) continue;
+          // Rangée à sa place dans l'ordre du menu (Sérigraphie, Transfert à sec…), pas à la fin.
+          const rang = (x) => etat.reglages.techniques.findIndex((k) => k.toLocaleLowerCase('fr') === x.toLocaleLowerCase('fr'));
+          const place = choisies.findIndex((c) => rang(c) > rang(connue || t)); // une technique absente du menu reste où elle est
+          if (place < 0) choisies.push(connue || t); else choisies.splice(place, 0, connue || t);
         }
         nouvelleTechnique = false;
         majDetails();
@@ -420,16 +423,16 @@
         nouvelle ? champ('Identifiant (slug)', champSlug, 'Rempli d’après le titre et le sous-titre, modifiable. Lettres, chiffres et tirets. Non modifiable après ajout de photos.') : null,
         champ('Clé', h('p', { class: 'cle' }, apercuCle)),
         champ('Date d’ouverture', h('input', { type: 'date', value: fiche.openingDate || '', oninput: (e) => { if (e.target.value) fiche.openingDate = e.target.value; else delete fiche.openingDate; majBarre(); } })),
-        champ('Titre (lieu / institution, facultatif)', h('input', { type: 'text', value: fiche.titre || '', oninput: (e) => { texte('titre', true)(e); slugAuto(); } })),
-        champ('Sous-titre', h('input', { type: 'text', value: fiche.sous_titre || '', oninput: (e) => { texte('sous_titre', false)(e); slugAuto(); } }))),
+        champ('Titre (lieu / institution, facultatif)', h('input', { type: 'text', value: fiche.titre || '', placeholder: 'ex. Château d’Aubenas', oninput: (e) => { texte('titre', true)(e); slugAuto(); } })),
+        champ('Sous-titre', h('input', { type: 'text', value: fiche.sous_titre || '', placeholder: 'ex. Parcours permanent', oninput: (e) => { texte('sous_titre', false)(e); slugAuto(); } }))),
       h('fieldset', { class: 'informations' },
         h('legend', {}, 'Informations affichées sur la fiche'),
         champ('Date affichée', champDate, 'Généralement l’année (ex. 2026). Laisser vide pour ne rien afficher.'),
         champsDetails.texte.length ? champ('Texte existant (affiché sur la fiche)', h('textarea', { rows: '3', oninput: (e) => { champsDetails.texte = e.target.value.split('\n').map((l) => l.trim()).filter(Boolean); majDetails(); } }, champsDetails.texte.join('\n')), 'Ancien texte de la fiche, conservé ; effacer le contenu pour le supprimer.') : null,
         groupe('Technique(s)', zoneTechniques, 'Choisir dans le menu ou ajouter une nouvelle technique (elle rejoint le menu). Elles s’affichent séparées par un tiret (ex. Sérigraphie - Papier peint).'),
-        ligneLibre('commissariat', 'Commissariat', 'Texte libre, ex. Anne Dupont et Paul Martin.'),
-        ligneLibre('scenographie', 'Scénographie', 'Texte libre.'),
-        ligneLibre('graphisme', 'Graphisme', 'Texte libre.'),
+        ligneLibre('commissariat', 'Commissariat', 'ex. Anne Dupont et Paul Martin'),
+        ligneLibre('scenographie', 'Scénographie', 'ex. Atelier Martin'),
+        ligneLibre('graphisme', 'Graphisme', 'ex. Studio Dupont'),
         champ('Crédit photographique', champCredit, 'Nom du ou de la photographe : © est ajouté automatiquement (©Adagp, Paris, <année> se saisit à la suite si cité).'),
         champsDetails.autres.length ? champ('Autres lignes (conservées, non affichées)', h('textarea', { rows: '3', oninput: (e) => { champsDetails.autres = e.target.value.split('\n').map((l) => l.trim()).filter(Boolean); majDetails(); } }, champsDetails.autres.join('\n')), 'Lignes d’anciennes fiches que le site n’affiche pas ; les supprimer ici si elles sont inutiles.') : null),
       h('h3', {}, 'Photos'),
@@ -521,7 +524,7 @@
       notifier('Création du commit…');
       const commitParent = await gh(`/git/commits/${etat.tete}`);
       const arbre = await gh('/git/trees', { method: 'POST', body: { base_tree: commitParent.tree.sha, tree: noeuds } });
-      const message = zone('message').value.trim() || `Admin : mise à jour du site\n\n${liste.map((l) => `- ${l}`).join('\n')}`;
+      const message = `Admin : mise à jour du site\n\n${liste.map((l) => `- ${l}`).join('\n')}`;
       const commit = await gh('/git/commits', { method: 'POST', body: { message, tree: arbre.sha, parents: [etat.tete] } });
       await gh(`/git/refs/heads/${encodeURI(branche)}`, { method: 'PATCH', body: { sha: commit.sha } });
 

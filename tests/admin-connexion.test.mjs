@@ -178,8 +178,10 @@ if (!LIGNE) {
       await p.locator('label:has(> span:text("Sous-titre")) input').fill('Essai des champs');
       assert.equal(await photos.isDisabled(), false, 'l’identifiant se remplit d’après le sous-titre et active l’envoi de photos');
       const menu = p.locator('select[aria-label="Ajouter une technique"]');
-      await menu.selectOption('Sérigraphie');
+      // Choisies dans le désordre : elles se rangent dans l'ordre du menu (Sérigraphie avant Papier peint).
       await menu.selectOption('Papier peint');
+      await menu.selectOption('Sérigraphie');
+      assert.deepEqual(await p.locator('.techniques-choisies li > span').allInnerTexts(), ['Sérigraphie', 'Papier peint'], 'ordre du menu non respecté');
       await menu.selectOption('__nouvelle__');
       await p.locator('input[aria-label="Nouvelle technique"]').fill('technique inédite - Autre inédite');
       await p.keyboard.press('Enter');
@@ -190,6 +192,10 @@ if (!LIGNE) {
       await credit.fill('© Jane Doe');
       await credit.blur();
       assert.equal(await credit.inputValue(), '©Jane Doe');
+      // Exemples en gris dans les champs, plus de mention « Texte libre », plus de note de publication.
+      assert.equal(await p.locator('label:has(> span:text("Scénographie")) input').getAttribute('placeholder'), 'ex. Atelier Martin');
+      assert.doesNotMatch(await p.locator('#admin').innerText(), /Texte libre/);
+      assert.equal(await p.locator('#message').count(), 0, 'le champ « Note sur cette publication » est encore là');
       await toucher(p, 'button:text("Modifier le menu")');
       const menuReglages = p.locator('.techniques-choisies li > span');
       assert.deepEqual((await menuReglages.allInnerTexts()).slice(-2), ['Technique inédite', 'Autre inédite'], 'une technique ajoutée rejoint le menu');

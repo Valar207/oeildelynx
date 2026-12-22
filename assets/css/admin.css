@@ -346,8 +346,7 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .barre > * { max-width: calc(var(--admin-width) - 2 * var(--page-gutter)); width: 100%; margin: 0 auto; }
 .barre p { margin: 0; font-size: 0.85rem; color: var(--muted); }
 .barre.a-publier #resume { color: var(--gold-soft); }
-.barre-actions { display: flex; flex-wrap: wrap; gap: var(--space-half); }
-.barre-actions input { flex: 1 1 240px; width: auto; }
+.barre-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-half); }
 
 .notice:empty { display: none; }
 .notice { font-size: 0.9rem; max-height: 30vh; overflow-y: auto; }
@@ -368,7 +367,6 @@ p.notice.erreur { margin: 0 0 var(--space-1); }
   .ligne { grid-template-columns: 64px 1fr; gap: var(--space-1); padding: var(--space-1); }
   .rang { display: none; }
   .ligne > .actions { grid-column: 1 / -1; }
-  .barre-actions input { flex-basis: 100%; }
   .barre-actions button { flex: 1 1 auto; }
   .techniques-choisies li { padding-left: var(--space-1); }
   .photos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); }
