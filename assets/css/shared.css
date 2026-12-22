@@ -21,6 +21,14 @@
   --success: #9fdc9f;
   --gold-glow: rgba(217, 180, 122, 0.14);
   --admin-width: 1040px;
+  /* Copie de l'ancien site (ancien-site.css) : mesures et police de l'ancien thème WordPress */
+  --ancien-vignette: 145px;
+  --ancien-photo: 610px;
+  --ancien-gouttiere: 15px;
+  --ancien-texte: #cccccc;
+  --ancien-texte-vif: #f2f2f2;
+  --ancien-ligne: #4d4d4d;
+  --ancien-police: Helvetica, Arial, sans-serif;
 }
 
 @view-transition {
@@ -107,4 +115,9 @@ footer {
   width: 1px;
   background: var(--line);
   content: "";
+}
+
+/* « Ancien site » (deux mots) : un bouton de filtre ne passe jamais à la ligne. */
+.project-filter {
+  white-space: nowrap;
 }

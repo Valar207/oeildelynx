@@ -26,7 +26,7 @@ for (const mobile of [false, true]) {
   test(`${ecran} : accueil, boutons d'années puis Archives`, async () => {
     const p = await site(mobile);
     const libelles = await p.locator('.project-filter').allInnerTexts();
-    assert.deepEqual(libelles.map(t => t.trim()), [...recentes, 'Archives']);
+    assert.deepEqual(libelles.map(t => t.trim()), [...recentes, 'Archives', w.oeilConfig.ancienSite.bouton]);
     await toucher(p, '.project-filter[data-year="archive"]');
     const visibles = p.locator('.feature-card:not([hidden])');
     assert.equal(await visibles.count(), nbArchives);
