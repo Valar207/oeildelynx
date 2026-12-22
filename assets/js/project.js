@@ -15,13 +15,14 @@ const projectKey = new URLSearchParams(window.location.search).get('project');
       const hasUndatedProjects = window.oeilCatalogue.some((entry) => !entry.year);
       const yearFilterLinks = [
         ...recentYears.map((year) => ({ label: year, year })),
-        ...(archivedYears.length || hasUndatedProjects ? [{ label: 'Archives', year: 'archive' }] : [])
+        ...(archivedYears.length || hasUndatedProjects ? [{ label: 'Archives', year: 'archive' }] : []),
+        { label: window.oeilConfig.ancienSite.bouton, lien: 'index.html?ancien' }
       ];
 
-      yearFilterLinks.forEach(({ label, year }) => {
+      yearFilterLinks.forEach(({ label, year, lien }) => {
         const link = document.createElement('a');
         link.className = 'project-filter';
-        link.href = year ? `index.html?year=${encodeURIComponent(year)}` : 'index.html';
+        link.href = lien || (year ? `index.html?year=${encodeURIComponent(year)}` : 'index.html');
         link.textContent = label;
         if (
           (year === 'archive' && window.oeilEstArchive(projectYear))

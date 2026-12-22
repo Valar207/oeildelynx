@@ -60,7 +60,9 @@ const featureGrid = document.querySelector('.feature-grid');
       const hasUndatedProjects = cards.some((card) => card.dataset.year === 'undated');
       const filters = [
         ...recentYears.map((year) => ({ label: year, year })),
-        ...(archivedYears.length || hasUndatedProjects ? [{ label: 'Archives', year: 'archive' }] : [])
+        ...(archivedYears.length || hasUndatedProjects ? [{ label: 'Archives', year: 'archive' }] : []),
+        // Copie de l'ancien site (assets/js/ancien-site.js), affichée à la place de la grille.
+        ...(window.oeilAncienSiteVue ? [{ label: window.oeilConfig.ancienSite.bouton, year: 'ancien' }] : [])
       ];
 
       filters.forEach(({ label, year }) => {
@@ -74,6 +76,12 @@ const featureGrid = document.querySelector('.feature-grid');
           projectFilters.querySelectorAll('.project-filter').forEach((filter) => {
             filter.setAttribute('aria-pressed', filter === button ? 'true' : 'false');
           });
+          if (year === 'ancien') {
+            window.oeilAncienSiteVue.ouvrir();
+            window.scrollTo({ top: 0 });
+            return;
+          }
+          window.oeilAncienSiteVue?.fermer();
           cards.forEach((card) => {
             const matchesYear = year === 'archive'
               ? card.dataset.year === 'undated' || window.oeilEstArchive(card.dataset.year)
@@ -98,6 +106,7 @@ const featureGrid = document.querySelector('.feature-grid');
         projectFilters.querySelectorAll('.project-filter').forEach((filter) => {
           filter.setAttribute('aria-pressed', 'false');
         });
+        window.oeilAncienSiteVue?.fermer();
         cards.forEach((card) => {
           card.hidden = false;
         });
@@ -106,7 +115,10 @@ const featureGrid = document.querySelector('.feature-grid');
 
       const requestedYearFilter = [...projectFilters.querySelectorAll('.project-filter')]
         .find((button) => button.dataset.year === requestedYear || button.textContent === requestedYear);
-      if (requestedYearFilter) {
+      if (window.oeilAncienSiteVue?.demande()) {
+        projectFilters.querySelector('.project-filter[data-year="ancien"]').setAttribute('aria-pressed', 'true');
+        window.oeilAncienSiteVue.ouvrir();
+      } else if (requestedYearFilter) {
         requestedYearFilter.click();
       }
 
