@@ -1,8 +1,7 @@
-// Bloc Contact partagé : coordonnées, carte et formulaire, construits dans chaque élément [data-contact].
+// Bloc Contact partagé : coordonnées à gauche, formulaire à droite, construits dans chaque élément [data-contact].
 // Les données viennent de window.oeilConfig (assets/js/config.js).
 (() => {
   const { contact, formulaire } = window.oeilConfig;
-  const adressePostale = [...contact.adresse].join(', ');
 
   const element = (balise, attributs = {}, ...enfants) => {
     const noeud = document.createElement(balise);
@@ -19,23 +18,6 @@
     ...contact.adresse.map((ligne) => element('span', { texte: ligne })),
     element('a', { href: `tel:+33${contact.telephone.replace(/\D/g, '').slice(1)}`, texte: contact.telephone }),
     element('a', { href: `mailto:${contact.email}`, texte: contact.email }));
-
-  // La carte Google se dimensionne à son chargement : on ne la charge que lorsque le bloc est visible
-  // (le panneau Contact est caché au départ), sinon elle reste minuscule.
-  const carte = () => {
-    const iframe = element('iframe', {
-      title: `Plan d’accès : ${adressePostale}`,
-      referrerpolicy: 'no-referrer-when-downgrade'
-    });
-    const cadre = element('div', { class: 'contact-carte' }, iframe);
-    const observateur = new IntersectionObserver((entrees) => {
-      if (!entrees.some((entree) => entree.isIntersecting)) return;
-      iframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(`${contact.nom}, ${adressePostale}`)}&hl=fr&output=embed`;
-      observateur.disconnect();
-    });
-    observateur.observe(cadre);
-    return cadre;
-  };
 
   const champ = (id, libelle, controle) => element('div', { class: 'contact-champ' },
     element('label', { for: id, texte: libelle }), controle);
@@ -91,7 +73,7 @@
 
   document.querySelectorAll('[data-contact]').forEach((conteneur, numero) => {
     conteneur.replaceChildren(
-      element('div', { class: 'contact-infos' }, coordonnees(), carte()),
+      element('div', { class: 'contact-infos' }, coordonnees()),
       formulaireContact(numero));
   });
 })();
