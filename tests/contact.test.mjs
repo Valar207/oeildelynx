@@ -1,4 +1,4 @@
-/* Bloc Contact : coordonnées (config.js), carte Google, formulaire Web3Forms.
+/* Bloc Contact : coordonnées (config.js) à gauche, formulaire Web3Forms à droite (dessous sur téléphone), sans carte ni titre.
    Aucun e-mail réel n'est envoyé : toute requête vers Web3Forms est interceptée. */
 import { test, before, after } from 'node:test';
 import { assert, charger, ouvrirNavigateur, fermerNavigateur, site, toucher, sansDeborder, fin } from './outils.mjs';
@@ -43,15 +43,18 @@ after(fermerNavigateur);
 for (const mobile of [false, true]) {
   const ecran = mobile ? 'iPhone' : 'ordinateur';
   for (const [nom, url, onglet, bloc] of PAGES) {
-    test(`${ecran}, ${nom} : coordonnées, carte, rien d'autre affiché`, async () => {
+    test(`${ecran}, ${nom} : coordonnées à gauche, formulaire à droite, sans carte ni titre`, async () => {
       const p = await ouvrirContact(mobile, url, onglet);
       const texte = await p.locator(`${bloc} .contact-coordonnees`).innerText();
       for (const ligne of [contact.nom, ...contact.adresse, contact.telephone, contact.email]) assert.ok(texte.includes(ligne), `il manque « ${ligne} »`);
       assert.equal(await p.locator(`${bloc} a[href="mailto:${contact.email}"]`).count(), 1);
       assert.equal(await p.locator(`${bloc} a[href="tel:+33155863149"]`).count(), 1);
-      await p.waitForFunction((s) => document.querySelector(`${s} .contact-carte iframe`)?.src.includes('maps.google.com'), bloc);
-      const carte = await p.locator(`${bloc} .contact-carte`).boundingBox();
-      assert.ok(carte.width > 250 && carte.height > 150, `carte trop petite (${carte.width}×${carte.height})`);
+      assert.equal(await p.locator(`${bloc} iframe, ${bloc} .contact-carte`).count(), 0, 'la carte Google est encore là');
+      assert.equal(await p.locator(`${bloc} h1, ${bloc} h2`).filter({ hasText: /^Contact$/ }).count(), 0, 'le titre « Contact » est encore là');
+      const infos = await p.locator(`${bloc} .contact-coordonnees`).boundingBox();
+      const form = await p.locator(`${bloc} .contact-formulaire`).boundingBox();
+      if (mobile) assert.ok(form.y >= infos.y + infos.height - 1, 'sur téléphone, le formulaire doit être sous les coordonnées');
+      else assert.ok(form.x >= infos.x + infos.width - 1 && Math.abs(form.y - infos.y) < 40, 'sur ordinateur, le formulaire doit être à droite des coordonnées');
       if (url.startsWith('project')) assert.equal(await p.locator('#project').isVisible(), false, 'le projet reste affiché sous le contact');
       await sansDeborder(p, `contact ${nom}`);
       await fin(p);
