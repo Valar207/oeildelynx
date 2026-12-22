@@ -13,6 +13,14 @@
   --site-header-height: 84px;
   --radius: 8px;
   --contact-form-width: 640px;
+  --radius-pill: 999px;
+  --on-gold: #222222;
+  --field: rgba(0, 0, 0, 0.25);
+  --danger: #e07a6a;
+  --danger-soft: #ff9f8e;
+  --success: #9fdc9f;
+  --gold-glow: rgba(217, 180, 122, 0.14);
+  --admin-width: 1040px;
 }
 
 @view-transition {

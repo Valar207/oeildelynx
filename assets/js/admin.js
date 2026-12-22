@@ -30,6 +30,7 @@
   }
 
   const champ = (libelle, controle, aide) => h('label', { class: 'champ' }, h('span', {}, libelle), controle, aide ? h('small', {}, aide) : null);
+  const groupe = (libelle, contenu, aide) => h('div', { class: 'champ', role: 'group', 'aria-label': libelle }, h('span', {}, libelle), contenu, aide ? h('small', {}, aide) : null);
   const bouton = (texte, surClic, options = {}) => h('button', { type: 'button', onclick: surClic, ...options }, texte);
 
   // ---------- GitHub ----------
@@ -147,14 +148,15 @@
     const noeud = zone('notice');
     if (!noeud) return;
     noeud.className = `notice ${type}`;
-    noeud.replaceChildren(h('span', {}, texte), details.length ? h('ul', {}, details.map((d) => h('li', {}, d))) : null);
+    noeud.replaceChildren(...[h('span', {}, texte), details.length ? h('ul', {}, details.map((d) => h('li', {}, d))) : null].filter(Boolean));
   }
 
   function majBarre() {
     const barre = zone('barre');
     if (!barre || !etat) return;
     const liste = changements();
-    zone('resume').textContent = liste.length ? `${liste.length} type(s) de modification : ${liste.join(' · ')}` : 'Aucune modification en attente.';
+    zone('resume').textContent = liste.length ? `À publier : ${liste.join(' · ')}` : 'Aucune modification en attente.';
+    barre.classList.toggle('a-publier', liste.length > 0);
     zone('publier').disabled = occupe || !liste.length;
     zone('annuler').disabled = occupe || !liste.length;
   }
@@ -228,6 +230,7 @@
       await ouvrirSession();
     } },
     h('h2', {}, 'Connexion'),
+    h('p', { class: 'aide' }, 'Espace réservé à la mise à jour du site.'),
     champ('Identifiant', champIdentifiant),
     champ('Mot de passe', champMotDePasse),
     erreur ? h('p', { class: 'notice erreur', role: 'alert' }, erreur) : null,
@@ -240,7 +243,7 @@
     const contenu = vue.nom === 'reglages' ? vueReglages() : vue.nom === 'fiche' ? vueFiche() : vueListe();
     racine.replaceChildren(
       h('div', { class: 'entete-admin' },
-        h('p', { class: 'depot' }, `${depot} · ${branche} · ${etat.tete.slice(0, 7)}`),
+        h('p', { class: 'depot', title: `${depot} · ${branche} · ${etat.tete}` }, `Version du site chargée : ${etat.tete.slice(0, 7)}`),
         h('div', { class: 'actions' },
           bouton('Recharger', async () => { if (!changements().length || confirm('Abandonner les modifications en attente ?')) await ouvrirSession(); }),
           bouton('Se déconnecter', async () => { await fetch('/api/session', { method: 'DELETE', credentials: 'same-origin' }).catch(() => null); etat = null; vueConnexion(); }))),
@@ -250,9 +253,9 @@
         h('div', { id: 'notice', class: 'notice', role: 'status' }),
         h('p', { id: 'resume' }),
         h('div', { class: 'barre-actions' },
-          h('input', { type: 'text', id: 'message', placeholder: 'Message du commit (facultatif)', 'aria-label': 'Message du commit' }),
+          h('input', { type: 'text', id: 'message', placeholder: 'Note sur cette publication (facultatif)', 'aria-label': 'Note sur cette publication' }),
           bouton('Tout annuler', async () => { if (confirm('Abandonner toutes les modifications en attente ?')) await ouvrirSession(); }, { id: 'annuler' }),
-          bouton('Publier sur ' + branche, publier, { id: 'publier', class: 'principal' }))));
+          bouton('Publier sur le site', publier, { id: 'publier', class: 'principal' }))));
     majBarre();
   }
 
@@ -261,18 +264,28 @@
     vueApplication();
   }
 
+  // Première photo de la fiche (version en attente si elle vient d'être ajoutée)
+  const vignette = (fiche) => {
+    const premiere = fiche.photos?.[0];
+    return h('span', { class: 'vignette', 'aria-hidden': 'true' },
+      premiere ? h('img', { src: enAttente.get(premiere)?.url || premiere, alt: '', loading: 'lazy', decoding: 'async' }) : null);
+  };
+
   function vueListe() {
     const requete = vue.recherche.trim().toLowerCase();
     const filtre = Boolean(requete);
     const lignes = etat.entries.map((fiche, index) => ({ fiche, index })).filter(({ fiche }) => !filtre || [fiche.key, fiche.titre, fiche.sous_titre].join(' ').toLowerCase().includes(requete));
     const liste = h('ol', { class: 'liste' }, lignes.map(({ fiche, index }) => h('li', { class: 'ligne' },
       h('span', { class: 'rang' }, String(index + 1)),
+      vignette(fiche),
       h('span', { class: 'intitule' },
         h('strong', {}, [fiche.titre, fiche.sous_titre].filter(Boolean).join(' — ') || '(sans titre)'),
-        h('small', {}, `${fiche.key || '(clé à définir)'}${nouvelles.has(fiche) ? ' · nouvelle' : etat.originaux.has(fiche.key) && D.identiques(etat.originaux.get(fiche.key), fiche) ? '' : ' · modifiée'}`)),
+        h('small', {}, fiche.year ? h('span', { class: 'badge' }, String(fiche.year)) : null, fiche.key || '(clé à définir)',
+          nouvelles.has(fiche) ? h('span', { class: 'badge nouvelle' }, 'nouvelle') : etat.originaux.has(fiche.key) && D.identiques(etat.originaux.get(fiche.key), fiche) ? null : h('span', { class: 'badge modifiee' }, 'modifiée'))),
       h('span', { class: 'actions' },
+        h('span', { class: 'ordre' },
         bouton('↑', () => { deplacer(etat.entries, index, -1); afficher(); }, { 'aria-label': 'Monter', disabled: filtre || index === 0 }),
-        bouton('↓', () => { deplacer(etat.entries, index, 1); afficher(); }, { 'aria-label': 'Descendre', disabled: filtre || index === etat.entries.length - 1 }),
+        bouton('↓', () => { deplacer(etat.entries, index, 1); afficher(); }, { 'aria-label': 'Descendre', disabled: filtre || index === etat.entries.length - 1 })),
         bouton('Modifier', () => { vue = { nom: 'fiche', fiche }; afficher(); }),
         bouton('Supprimer', () => {
           if (!confirm(`Supprimer la fiche « ${fiche.key || fiche.sous_titre} » et ses photos ?`)) return;
@@ -290,7 +303,7 @@
           vue = { nom: 'fiche', fiche };
           afficher();
         }, { class: 'principal' })),
-      filtre ? h('p', { class: 'aide' }, 'Le réordonnancement est désactivé pendant une recherche.') : null,
+      h('p', { class: 'aide compte' }, filtre ? `${lignes.length} fiche(s) trouvée(s) sur ${etat.entries.length} · le changement d’ordre est désactivé pendant une recherche.` : `${etat.entries.length} fiches · l’ordre de la liste est celui du site.`),
       liste);
   }
 
@@ -336,7 +349,7 @@
         const attente = enAttente.get(chemin);
         return h('figure', {},
           h('img', { src: attente ? attente.url : chemin, alt: '', loading: 'lazy', decoding: 'async' }),
-          h('figcaption', {}, chemin.split('/').pop(), attente ? h('em', {}, ' · nouvelle') : null),
+          h('figcaption', {}, h('span', { class: 'numero' }, String(index + 1)), chemin.split('/').pop(), attente ? h('span', { class: 'badge nouvelle' }, 'nouvelle') : null),
           h('div', { class: 'actions' },
             bouton('←', () => { deplacer(fiche.photos, index, -1); rendrePhotos(); majBarre(); }, { 'aria-label': 'Reculer', disabled: index === 0 }),
             bouton('→', () => { deplacer(fiche.photos, index, 1); rendrePhotos(); majBarre(); }, { 'aria-label': 'Avancer', disabled: index === toutes.length - 1 }),
@@ -389,14 +402,14 @@
       connues.map((t) => h('option', { value: t }, t)),
       h('option', { value: '__nouvelle__' }, 'Autre technique (ajoutée au menu)…'));
       const saisie = h('input', { type: 'text', placeholder: 'Nom de la technique', 'aria-label': 'Nouvelle technique', onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); ajouter(saisie.value); } } });
-      zoneTechniques.replaceChildren(
+      zoneTechniques.replaceChildren(...[
         choisies.length ? h('ol', { class: 'techniques-choisies' }, choisies.map((t, index) => h('li', {},
           h('span', {}, t),
           bouton('←', () => { deplacer(choisies, index, -1); majDetails(); rendreTechniques(); }, { 'aria-label': `Monter ${t}`, disabled: index === 0 }),
           bouton('→', () => { deplacer(choisies, index, 1); majDetails(); rendreTechniques(); }, { 'aria-label': `Descendre ${t}`, disabled: index === choisies.length - 1 }),
           bouton('Retirer', () => { choisies.splice(index, 1); majDetails(); rendreTechniques(); }, { class: 'danger', 'aria-label': `Retirer ${t}` })))) : null,
         h('div', { class: 'technique-menu' }, menu, bouton('Modifier le menu', () => { vue = { nom: 'reglages', recherche: '' }; afficher(); })),
-        nouvelleTechnique ? h('div', { class: 'technique-nouvelle' }, saisie, bouton('Ajouter', () => ajouter(saisie.value)), bouton('Annuler', () => { nouvelleTechnique = false; rendreTechniques(); })) : null);
+        nouvelleTechnique ? h('div', { class: 'technique-nouvelle' }, saisie, bouton('Ajouter', () => ajouter(saisie.value)), bouton('Annuler', () => { nouvelleTechnique = false; rendreTechniques(); })) : null].filter(Boolean));
     }
     rendreTechniques();
     const formulaire = h('div', { class: 'carte' },
@@ -413,7 +426,7 @@
         h('legend', {}, 'Informations affichées sur la fiche'),
         champ('Date affichée', champDate, 'Généralement l’année (ex. 2026). Laisser vide pour ne rien afficher.'),
         champsDetails.texte.length ? champ('Texte existant (affiché sur la fiche)', h('textarea', { rows: '3', oninput: (e) => { champsDetails.texte = e.target.value.split('\n').map((l) => l.trim()).filter(Boolean); majDetails(); } }, champsDetails.texte.join('\n')), 'Ancien texte de la fiche, conservé ; effacer le contenu pour le supprimer.') : null,
-        champ('Technique(s)', zoneTechniques, 'Choisir dans le menu ou ajouter une nouvelle technique (elle rejoint le menu). Elles s’affichent séparées par un tiret (ex. Sérigraphie - Papier peint).'),
+        groupe('Technique(s)', zoneTechniques, 'Choisir dans le menu ou ajouter une nouvelle technique (elle rejoint le menu). Elles s’affichent séparées par un tiret (ex. Sérigraphie - Papier peint).'),
         ligneLibre('commissariat', 'Commissariat', 'Texte libre, ex. Anne Dupont et Paul Martin.'),
         ligneLibre('scenographie', 'Scénographie', 'Texte libre.'),
         ligneLibre('graphisme', 'Graphisme', 'Texte libre.'),
@@ -421,7 +434,7 @@
         champsDetails.autres.length ? champ('Autres lignes (conservées, non affichées)', h('textarea', { rows: '3', oninput: (e) => { champsDetails.autres = e.target.value.split('\n').map((l) => l.trim()).filter(Boolean); majDetails(); } }, champsDetails.autres.join('\n')), 'Lignes d’anciennes fiches que le site n’affiche pas ; les supprimer ici si elles sont inutiles.') : null),
       h('h3', {}, 'Photos'),
       h('p', { class: 'aide' }, 'Seule la version web (2560 px, JPEG), générée ici, est envoyée ; les originaux restent sur votre ordinateur. Une photo retirée est supprimée du dépôt.'),
-      champ('Ajouter des photos', champFichiers, nouvelle ? 'Disponible dès que l’année et l’identifiant (ou le sous-titre) sont renseignés.' : null),
+      champ('Ajouter des photos', h('span', { class: 'depot-photos' }, champFichiers, h('span', { class: 'depot-texte' }, h('strong', {}, 'Choisir des photos'), ' ou les glisser ici')), nouvelle ? 'Disponible dès que l’année et l’identifiant (ou le sous-titre) sont renseignés.' : null),
       etatAjout,
       grille);
     rendrePhotos();

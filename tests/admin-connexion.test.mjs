@@ -149,6 +149,19 @@ if (!LIGNE) {
       assert.deepEqual(await p.locator('.techniques-choisies li > span').allInnerTexts(), ['Transfert à sec', 'Peinture au pochoir', 'Lettrage adhésif']);
       assert.equal(await p.locator('.informations input').nth(1).inputValue(), 'Dieter Buchhart et Anna Karina Hofbauer');
       assert.equal(await p.locator('#publier').isDisabled(), true, 'ouvrir une fiche ne la modifie pas');
+      // Bug : « null » s'affichait en texte sous les techniques (valeur vide écrite telle quelle).
+      assert.doesNotMatch(await p.locator('#admin').innerText(), /\bnull\b/, 'le mot « null » apparaît dans la fiche');
+      // Bug : sur iPhone, le bloc « Informations affichées sur la fiche » dépassait de la carte.
+      const debordent = await p.evaluate(() => {
+        const carte = document.querySelector('.carte').getBoundingClientRect();
+        return [...document.querySelectorAll('.carte input, .carte select, .carte button, .techniques-choisies li')]
+          .filter((e) => e.getBoundingClientRect().right > carte.right + 1).length;
+      });
+      assert.equal(debordent, 0, 'des champs dépassent de la fiche');
+      // Le libellé « Technique(s) » n'est pas un <label> : le toucher ne doit pas déplacer une technique.
+      await toucher(p, '[role="group"][aria-label="Technique(s)"] > span');
+      assert.deepEqual(await p.locator('.techniques-choisies li > span').allInnerTexts(), ['Transfert à sec', 'Peinture au pochoir', 'Lettrage adhésif']);
+      assert.equal(await p.locator('#publier').isDisabled(), true, 'toucher le libellé a modifié la fiche');
       await sansDeborder(p, 'fiche admin');
       await fin(p);
     });
