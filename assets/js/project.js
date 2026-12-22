@@ -1,6 +1,5 @@
 const projectKey = new URLSearchParams(window.location.search).get('project');
       const project = window.oeilCatalogue.find((entry) => entry.key === projectKey);
-      const projectArticle = document.querySelector('#project');
       const notFound = document.querySelector('#project-not-found');
       const projectFilters = document.querySelector('.project-filters');
       const tabs = document.querySelectorAll('.nav-tab');
