@@ -106,14 +106,13 @@
         afficher('');
       }
     },
-    // Appelé par index.js au clic sur une année, « Archives » ou ×.
+    // Appelé par index.js quand un filtre d'année s'applique (l'adresse est gérée par index.js).
     fermer() {
       if (vue.hidden) return;
       vue.hidden = true;
       vue.replaceChildren();
       grilleNouveauSite.hidden = false;
       document.title = titreInitial;
-      if (slugDemande() || new URLSearchParams(window.location.search).has('ancien')) history.pushState({}, '', 'index.html');
     },
     demande: () => new URLSearchParams(window.location.search).has('ancien') || Boolean(slugDemande())
   });

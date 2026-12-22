@@ -21,6 +21,13 @@
   --success: #9fdc9f;
   --gold-glow: rgba(217, 180, 122, 0.14);
   --admin-width: 1040px;
+  /* Onglets « À propos » et « Contact » du bandeau du logo (ordinateur, téléphone) */
+  --nav-tab-taille: 0.95rem;
+  --nav-tab-taille-mobile: 0.8rem;
+  /* Hauteur de leur zone : celle qu'avaient les onglets avant réduction, pour que le bandeau,
+     le logo et la barre des années ne bougent pas */
+  --nav-links-hauteur: 50px;
+  --nav-links-hauteur-mobile: 45px;
   /* Copie de l'ancien site (ancien-site.css) : mesures et police de l'ancien thème WordPress */
   --ancien-vignette: 145px;
   --ancien-photo: 610px;
@@ -70,6 +77,9 @@ footer {
   /* Axe = centre du dessin du X (logo-cross.svg : X de y 0,055 à 22,68 sur 22,85, soit 49,75 %),
      pour qu'il tourne sur place sans monter ni descendre. */
   transform-origin: 50% 49.75%;
+  /* Même rendu à l'arrêt et en rotation : sans cela le navigateur cale la croix au pixel au repos
+     et pas pendant la rotation (saut d'un demi-pixel quand le logo tombe entre deux pixels). */
+  will-change: transform;
   transition: transform 0.35s ease;
 }
 
@@ -123,4 +133,15 @@ footer {
 /* « Ancien site » (deux mots) : un bouton de filtre ne passe jamais à la ligne. */
 .project-filter {
   white-space: nowrap;
+}
+
+/* Onglets « À propos » / « Contact » réduits sans changer la hauteur du bandeau du logo. */
+.nav-links {
+  min-height: var(--nav-links-hauteur);
+}
+
+@media (max-width: 760px) {
+  .nav-links {
+    min-height: var(--nav-links-hauteur-mobile);
+  }
 }

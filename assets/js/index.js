@@ -73,26 +73,43 @@ const featureGrid = document.querySelector('.feature-grid');
         button.dataset.year = year;
         button.setAttribute('aria-pressed', 'false');
         button.addEventListener('click', () => {
-          projectFilters.querySelectorAll('.project-filter').forEach((filter) => {
-            filter.setAttribute('aria-pressed', filter === button ? 'true' : 'false');
-          });
           if (year === 'ancien') {
+            marquerFiltre(year);
             window.oeilAncienSiteVue.accueil();
             window.scrollTo({ top: 0 });
             return;
           }
-          window.oeilAncienSiteVue?.fermer();
-          cards.forEach((card) => {
-            const matchesYear = year === 'archive'
-              ? card.dataset.year === 'undated' || window.oeilEstArchive(card.dataset.year)
-              : card.dataset.year === year;
-            card.hidden = year !== 'all' && !matchesYear;
-          });
-          if (year !== 'all') {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
+          // Chaque filtre est une étape de l'historique : la croix × et « Retour » y reviennent.
+          const adresse = `index.html?year=${encodeURIComponent(year)}`;
+          if (new URLSearchParams(window.location.search).get('year') !== year) history.pushState({ annee: year }, '', adresse);
+          appliquerFiltre(year);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         });
         projectFilters.append(button);
+      });
+
+      function marquerFiltre(year) {
+        projectFilters.querySelectorAll('.project-filter').forEach((filter) => {
+          filter.setAttribute('aria-pressed', filter.dataset.year === year ? 'true' : 'false');
+        });
+      }
+
+      // Affiche les cartes de l'année demandée (null = toutes) et ferme l'ancien site.
+      function appliquerFiltre(year) {
+        marquerFiltre(year);
+        window.oeilAncienSiteVue?.fermer();
+        cards.forEach((card) => {
+          const matchesYear = year === 'archive'
+            ? card.dataset.year === 'undated' || window.oeilEstArchive(card.dataset.year)
+            : card.dataset.year === year;
+          card.hidden = Boolean(year) && !matchesYear;
+        });
+      }
+
+      // Retour / Suivant du navigateur entre filtres (l'ancien site gère ses propres adresses).
+      window.addEventListener('popstate', () => {
+        if (window.oeilAncienSiteVue?.demande()) return;
+        appliquerFiltre(new URLSearchParams(window.location.search).get('year'));
       });
 
       const resetFilter = document.createElement('button');
@@ -101,15 +118,16 @@ const featureGrid = document.querySelector('.feature-grid');
       const resetIcon = document.createElement('span');
       resetIcon.textContent = '×';
       resetFilter.append(resetIcon);
-      resetFilter.setAttribute('aria-label', 'Annuler le filtre et afficher tous les projets');
+      resetFilter.setAttribute('aria-label', 'Revenir à la page précédente');
+      // × = page précédente du site (filtre, fiche, ancien site…) ; sans page précédente
+      // sur le site (arrivée directe), elle retire seulement le filtre.
       resetFilter.addEventListener('click', () => {
-        projectFilters.querySelectorAll('.project-filter').forEach((filter) => {
-          filter.setAttribute('aria-pressed', 'false');
-        });
-        window.oeilAncienSiteVue?.fermer();
-        cards.forEach((card) => {
-          card.hidden = false;
-        });
+        if (window.oeilPagePrecedente()) {
+          history.back();
+          return;
+        }
+        if (window.location.search) history.replaceState(null, '', 'index.html');
+        appliquerFiltre(null);
       });
       projectFilters.append(resetFilter);
 
@@ -119,7 +137,7 @@ const featureGrid = document.querySelector('.feature-grid');
         projectFilters.querySelector('.project-filter[data-year="ancien"]').setAttribute('aria-pressed', 'true');
         window.oeilAncienSiteVue.ouvrir();
       } else if (requestedYearFilter) {
-        requestedYearFilter.click();
+        appliquerFiltre(requestedYearFilter.dataset.year);
       }
 
       window.addEventListener('pageshow', () => {

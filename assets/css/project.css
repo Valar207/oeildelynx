@@ -78,7 +78,7 @@
         padding: var(--space-1) var(--space-1-5);
         background: transparent;
         color: var(--muted);
-        font: 1.2rem "Manrope", sans-serif;
+        font: var(--nav-tab-taille) "Manrope", sans-serif;
         letter-spacing: 0.08em;
         text-transform: uppercase;
         cursor: pointer;
@@ -543,7 +543,7 @@
 
         .nav-tab {
           padding: var(--space-1) var(--space-1);
-          font-size: 0.95rem;
+          font-size: var(--nav-tab-taille-mobile);
         }
       }
 

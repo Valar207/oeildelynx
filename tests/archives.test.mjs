@@ -66,6 +66,46 @@ for (const mobile of [false, true]) {
     });
   }
 
+  test(`${ecran} : la croix × revient à la page précédente, jamais à l'accueil d'office`, async () => {
+    const p = await site(mobile);
+    const visibles = p.locator('.feature-card:not([hidden])');
+    const tout = await visibles.count();
+    const annee = (y) => w.oeilCatalogue.filter((x) => String(x.year) === y).length;
+    await toucher(p, '.project-filter[data-year="2025"]');
+    await toucher(p, '.project-filter[data-year="2024"]');
+    assert.equal(await visibles.count(), annee('2024'));
+    // × : retour au filtre 2025, puis à l'accueil sans filtre
+    await toucher(p, '.project-filter-reset');
+    assert.match(p.url(), /\/(index\.html)?\?year=2025$/);
+    assert.equal(await visibles.count(), annee('2025'));
+    assert.equal(await p.locator('.project-filter[data-year="2025"]').getAttribute('aria-pressed'), 'true');
+    await toucher(p, '.project-filter-reset');
+    assert.equal(await visibles.count(), tout);
+    // Plus de page précédente sur le site : la croix reste sur l'accueil
+    await toucher(p, '.project-filter-reset');
+    assert.ok(p.url().startsWith(`${new URL(p.url()).origin}/`) && !p.url().includes('project.html'), p.url());
+    assert.equal(await visibles.count(), tout);
+    // Fiche ouverte depuis le filtre 2025 : × ramène à ce filtre, pas à l'accueil complet
+    await toucher(p, '.project-filter[data-year="2025"]');
+    await Promise.all([p.waitForURL(/\/project(\.html)?\?/), toucher(p, visibles.first())]);
+    await p.locator('.project-filter-reset').waitFor();
+    await Promise.all([p.waitForURL(/\/(index\.html)?\?year=2025$/), toucher(p, '.project-filter-reset')]);
+    await visibles.first().waitFor();
+    assert.equal(await visibles.count(), annee('2025'));
+    p.erreurs = p.erreurs.filter((e) => !e.includes('ViewTransition opt-in disabled'));
+    await fin(p);
+  });
+
+  test(`${ecran} : fiche ouverte directement, × mène à l'accueil ; onglets réduits`, async () => {
+    const p = await site(mobile, `project.html?project=${premier((a) => a === SEUIL)}`);
+    await Promise.all([p.waitForURL(/\/(index\.html)?$/), toucher(p, '.project-filter-reset')]);
+    await p.locator('.feature-card').first().waitFor();
+    const taille = await p.locator('.nav-tab').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+    assert.ok(taille <= (mobile ? 13 : 15.5), `onglets À propos / Contact trop grands (${taille} px)`);
+    p.erreurs = p.erreurs.filter((e) => !e.includes('ViewTransition opt-in disabled'));
+    await fin(p);
+  });
+
   for (const [croix, sel] of [['croix des années', '.project-filter-reset span'], ['croix du logo', '.brand-cross']]) {
     test(`${ecran} : la ${croix} tourne sur place (ne monte pas en tournant)`, async () => {
       const p = await site(mobile);

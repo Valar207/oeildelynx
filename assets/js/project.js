@@ -39,7 +39,13 @@ const projectKey = new URLSearchParams(window.location.search).get('project');
       const resetIcon = document.createElement('span');
       resetIcon.textContent = '×';
       resetFilter.append(resetIcon);
-      resetFilter.setAttribute('aria-label', 'Annuler le filtre et afficher tous les projets');
+      resetFilter.setAttribute('aria-label', 'Revenir à la page précédente');
+      // × = page précédente du site ; arrivée directe sur la fiche : lien vers l'accueil.
+      resetFilter.addEventListener('click', (event) => {
+        if (!window.oeilPagePrecedente()) return;
+        event.preventDefault();
+        history.back();
+      });
       projectFilters.append(resetFilter);
 
       const monthNames = 'janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre';

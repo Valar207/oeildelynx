@@ -44,4 +44,15 @@ window.oeilConfig = Object.freeze({
 });
 
 // Vrai si un projet de cette année doit être rangé dans les archives.
+// Croix × de la barre des années : y a-t-il une page précédente sur le site (étape interne
+// de l'historique, ou page d'origine du même site) ? Sinon la croix ne quitte pas le site.
+window.oeilPagePrecedente = () => {
+  if (history.state) return true;
+  try {
+    return Boolean(document.referrer) && new URL(document.referrer).origin === window.location.origin
+      && history.length > 1;
+  } catch {
+    return false;
+  }
+};
 window.oeilEstArchive = (year) => !year || Number(year) < window.oeilConfig.premiereAnneeRecente;
