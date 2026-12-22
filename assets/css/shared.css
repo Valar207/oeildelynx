@@ -67,7 +67,9 @@ footer {
   width: auto;
   height: 100%;
   max-width: none;
-  transform-origin: center;
+  /* Axe = centre du dessin du X (logo-cross.svg : X de y 0,055 à 22,68 sur 22,85, soit 49,75 %),
+     pour qu'il tourne sur place sans monter ni descendre. */
+  transform-origin: 50% 49.75%;
   transition: transform 0.35s ease;
 }
 
@@ -83,7 +85,9 @@ footer {
   align-items: center;
   justify-content: center;
   font: 3.22rem/1 "Manrope", sans-serif;
-  transform-origin: center;
+  /* Axe = centre du dessin du « × » de Manrope, 0,0073 em sous le centre de la boîte :
+     sans cela la croix remonte d'environ 1 px en tournant. */
+  transform-origin: 50% calc(50% + 0.0073em);
   transition: transform 0.35s ease;
 }
 

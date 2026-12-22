@@ -66,6 +66,35 @@ for (const mobile of [false, true]) {
     });
   }
 
+  for (const [croix, sel] of [['croix des années', '.project-filter-reset span'], ['croix du logo', '.brand-cross']]) {
+    test(`${ecran} : la ${croix} tourne sur place (ne monte pas en tournant)`, async () => {
+      const p = await site(mobile);
+      await p.addStyleTag({ content: '*{transition:none!important}' });
+      const el = p.locator(sel);
+      await el.scrollIntoViewIfNeeded(); // sur iPhone, la croix est au bout de la barre qui défile
+      const boite = await el.evaluate((e) => { const r = e.getBoundingClientRect(); return { x: r.x - 12, y: r.y - 12, width: r.width + 24, height: r.height + 24 }; });
+      const centres = [];
+      for (const deg of [0, 180]) {
+        await el.evaluate((e, d) => { e.style.transform = `rotate(${d}deg)`; }, deg);
+        const png = await p.screenshot({ clip: boite, scale: 'device' });
+        // centre vertical des pixels orange de la croix, en px CSS
+        centres.push(await p.evaluate(async ([b64, h]) => {
+          const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+          const c = new OffscreenCanvas(img.width, img.height); const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+          const d = g.getImageData(0, 0, img.width, img.height).data; let y0 = Infinity, y1 = -1;
+          for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
+            const i = (y * img.width + x) * 4;
+            if (d[i] > 200 && d[i + 1] > 110 && d[i + 1] < 190 && d[i + 2] < 120) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+          }
+          return ((y0 + y1) / 2) * (h / img.height);
+        }, [png.toString('base64'), boite.height]));
+      }
+      const ecart = Math.abs(centres[1] - centres[0]);
+      assert.ok(ecart <= 0.5, `la ${croix} se déplace de ${ecart.toFixed(2)} px en tournant`);
+      await fin(p);
+    });
+  }
+
   test(`${ecran} : fiche d'un projet archivé`, async () => {
     const p = await site(mobile, `project.html?project=${premier(a => a < SEUIL)}`);
     assert.equal((await p.locator('.project-filter[aria-current="page"]').innerText()).trim(), 'Archives');
