@@ -1,14 +1,12 @@
 :root {
   --bg: #333333;
   --bg-alt: #3a3a3a;
-  --panel: rgba(58, 58, 58, 0.8);
   --panel-soft: rgba(255, 255, 255, 0.06);
   --ink: #f3efe9;
   --muted: #d1c5b8;
   --line: rgba(255, 255, 255, 0.1);
   --gold: #d9b47a;
   --gold-soft: #f0d6a2;
-  --sand: #c4ad89;
   --shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
   --site-header-height: 84px;
   --radius: 8px;
