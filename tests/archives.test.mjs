@@ -52,6 +52,20 @@ for (const mobile of [false, true]) {
     await fin(p);
   });
 
+  for (const page of ['index.html', `project.html?project=${premier(a => a === SEUIL)}`]) {
+    test(`${ecran}, ${page.split('?')[0]} : boutons et croix centrés sur la même ligne, pied de page`, async () => {
+      const p = await site(mobile, page);
+      const milieux = await p.evaluate(() => [...document.querySelectorAll('.project-filter, .project-filter-reset span')].map((b) => {
+        const r = b.getBoundingClientRect();
+        return [b.textContent.trim(), (r.top + r.bottom) / 2];
+      }));
+      const ref = milieux[0][1];
+      for (const [nom, y] of milieux) assert.ok(Math.abs(y - ref) <= 1, `« ${nom} » décalé de ${(y - ref).toFixed(1)} px`);
+      assert.equal((await p.locator('footer').innerText()).replace(/\s+/g, ' ').trim(), '© Oeil de Lynx depuis 1997');
+      await fin(p);
+    });
+  }
+
   test(`${ecran} : fiche d'un projet archivé`, async () => {
     const p = await site(mobile, `project.html?project=${premier(a => a < SEUIL)}`);
     assert.equal((await p.locator('.project-filter[aria-current="page"]').innerText()).trim(), 'Archives');

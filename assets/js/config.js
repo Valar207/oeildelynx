@@ -33,8 +33,7 @@ window.oeilConfig = Object.freeze({
 
   // Copie de l'ancien site (data/ancien-site.js) : bouton placé après les années, sur l'accueil et les fiches.
   ancienSite: Object.freeze({
-    bouton: 'Ancien site',
-    titreRecents: 'Recent works'
+    bouton: 'Ancien site'
   }),
 
   // Page d'administration (admin.html) : dépôt GitHub et branche où elle publie (chaque push sur main met le site en ligne).

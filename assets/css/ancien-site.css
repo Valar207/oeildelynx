@@ -1,5 +1,5 @@
 /* Copie de l'ancien site (assets/js/ancien-site.js) : reprend la mise en page de l'ancien thème
-   « Portfolium » (vignettes 145 px, texte à gauche, diaporama en fondu à droite, « Recent works »). */
+   « Portfolium » (vignettes 145 px, texte à gauche, diaporama en fondu à droite). */
 .feature-grid[hidden],
 .ancien-site[hidden] {
   display: none;
@@ -114,15 +114,6 @@
 .ancien-numeros button.active {
   color: var(--ancien-texte-vif);
   text-decoration: underline;
-}
-
-.ancien-recents h3 {
-  margin: 0 0 var(--ancien-gouttiere);
-  padding-bottom: var(--space-1);
-  border-bottom: 1px solid var(--ancien-ligne);
-  color: var(--ancien-texte);
-  font-size: 1rem;
-  font-weight: bold;
 }
 
 @media (hover: hover) {

@@ -77,7 +77,7 @@ const featureGrid = document.querySelector('.feature-grid');
             filter.setAttribute('aria-pressed', filter === button ? 'true' : 'false');
           });
           if (year === 'ancien') {
-            window.oeilAncienSiteVue.ouvrir();
+            window.oeilAncienSiteVue.accueil();
             window.scrollTo({ top: 0 });
             return;
           }

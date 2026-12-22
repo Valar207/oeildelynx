@@ -4,8 +4,6 @@
 // Les anciennes adresses WordPress (?portfolio=<slug>) ouvrent le même projet.
 (() => {
   const projets = window.oeilAncienSite || [];
-  const { titreRecents } = window.oeilConfig.ancienSite;
-  const NB_RECENTS = 12; // l'ancien site montrait les 12 derniers projets sous chaque fiche
   const vue = document.querySelector('#ancien-site');
   const grilleNouveauSite = document.querySelector('#expositions .feature-grid');
   if (!vue || !grilleNouveauSite) return;
@@ -80,11 +78,7 @@
         const contenu = typeof ligne === 'string' ? ligne : element('a', { href: ligne.lien, target: '_blank', rel: 'noreferrer', texte: ligne.texte });
         return i ? [element('br'), contenu] : [contenu];
       }))));
-    return element('div', { class: 'ancien-fiche' },
-      element('article', { class: 'ancien-projet', 'aria-label': projet.titre }, texte, diaporama(projet)),
-      element('section', { class: 'ancien-recents', 'aria-label': titreRecents },
-        element('h3', { texte: titreRecents }),
-        grille(projets.slice(0, NB_RECENTS))));
+    return element('article', { class: 'ancien-projet', 'aria-label': projet.titre }, texte, diaporama(projet));
   }
 
   function afficher(slug) {
@@ -96,12 +90,21 @@
 
   const titreInitial = document.title;
   window.oeilAncienSiteVue = Object.freeze({
-    // Appelé par index.js au clic sur le bouton « Ancien site ».
+    // Au chargement d'une adresse ?ancien[=slug] ou ?portfolio=slug : affiche ce qui est demandé.
     ouvrir(slug = slugDemande()) {
       grilleNouveauSite.hidden = true;
       vue.hidden = false;
       afficher(slug);
-      if (!new URLSearchParams(window.location.search).has('ancien') && !slug) history.pushState({ ancien: '' }, '', adresse(''));
+    },
+    // Clic sur le bouton « Ancien site » : toujours l'accueil de l'ancien site, même depuis une fiche.
+    accueil() {
+      const dejaLa = !vue.hidden && vue.dataset.vue === 'accueil';
+      grilleNouveauSite.hidden = true;
+      vue.hidden = false;
+      if (!dejaLa) {
+        history.pushState({ ancien: '' }, '', adresse(''));
+        afficher('');
+      }
     },
     // Appelé par index.js au clic sur une année, « Archives » ou ×.
     fermer() {

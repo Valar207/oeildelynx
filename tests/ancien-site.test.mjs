@@ -52,7 +52,7 @@ for (const mobile of [false, true]) {
     await fin(p);
   });
 
-  test(`${ecran} : fiche de l'ancien site, diaporama, liens « Recent works », retour arrière`, async () => {
+  test(`${ecran} : fiche de l'ancien site, diaporama, bouton « Ancien site » qui ramène à l'accueil, retour arrière`, async () => {
     const p = await site(mobile, 'index.html?ancien');
     const calder = projets.find((x) => x.slug === 'calder');
     await toucher(p, p.locator('#ancien-site .ancien-vignette h2 a', { hasText: 'Calder' }));
@@ -66,11 +66,15 @@ for (const mobile of [false, true]) {
     assert.equal(await p.locator('.ancien-scene img.active').getAttribute('src'), calder.photos[1]);
     await toucher(p, `.ancien-numeros button >> nth=${calder.photos.length - 1}`);
     assert.equal(await p.locator('.ancien-scene img.active').getAttribute('src'), calder.photos.at(-1));
-    assert.equal(await p.locator('.ancien-recents h3').textContent(), ancienSite.titreRecents);
+    assert.equal(await p.locator('#ancien-site .ancien-vignette').count(), 0, 'plus de « Recent works » sous la fiche');
+    assert.equal(await p.getByText('Recent works').count(), 0);
     await sansDeborder(p, 'fiche ancien site');
-    // Lien interne vers un autre projet, puis retour arrière
-    await toucher(p, p.locator('.ancien-recents h2 a').first());
-    assert.equal(await p.locator('.ancien-texte h2').textContent(), projets[0].titre);
+    // Le bouton « Ancien site » ramène à l'accueil de l'ancien site
+    await toucher(p, '.project-filter[data-year="ancien"]');
+    assert.equal(await p.locator('#ancien-site').getAttribute('data-vue'), 'accueil');
+    assert.ok(p.url().endsWith('index.html?ancien'), p.url());
+    assert.equal(await p.locator('#ancien-site .ancien-vignette').count(), projets.length);
+    // Retour arrière du navigateur : la fiche, puis l'accueil de l'ancien site
     await p.goBack(); await p.waitForTimeout(300);
     assert.equal(await p.locator('.ancien-texte h2').textContent(), 'Calder');
     await p.goBack(); await p.waitForTimeout(300);
