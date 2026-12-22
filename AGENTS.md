@@ -53,7 +53,7 @@ Ne pas créer `AGENT_README.md`, `.github/copilot-instructions.md` ni d'autre fi
 
 ## Arborescence
 - `index.html` (catalogue), `project.html?project=<clé>` (fiche), `admin.html` (administration).
-- `assets/css/` (`fonts`, `spacing`, `shared`, `index`, `project`, `contact`, `admin`, `ancien-site`) ; `assets/js/` (`config`, `index`, `project`, `contact`, `admin`, `admin-donnees`, `ancien-site`) ; `assets/brand/`, `assets/source/`, `docs/` : identité et sources.
+- `assets/css/` (`fonts`, `spacing`, `shared`, `index`, `project`, `contact`, `admin`, `ancien-site`) ; `assets/js/` (`config`, `index`, `project`, `contact`, `admin`, `admin-donnees`, `ancien-site`) ; `assets/brand/` : logo et croix.
 - `data/catalogue.js` : un objet par projet, l'ordre du tableau = ordre d'affichage (~3100 lignes).
 - `photos/<clé>/web/` : JPEG optimisées, seules dans Git. Outils : `tools/optimize-photos.sh <clé>`, `tools/check-catalog.py`.
 - `ancien-site/photos/<slug>/` + `data/ancien-site.js` : copie de l'ancien site WordPress (136 projets, ~50 Mo), générées par `tools/ancien-site.py <dossier de travail>` (à relancer seulement tant que oeildelynx.fr est l'ancien site).
@@ -85,6 +85,7 @@ Ne pas créer `AGENT_README.md`, `.github/copilot-instructions.md` ni d'autre fi
 - Tests : au clic d'une page à l'autre, Chromium de test signale « ViewTransition opt-in disabled » (fondu `@view-transition` abandonné) ; sans effet visible, ignoré dans le test du logo.
 
 ## Journal (le plus récent en haut)
+- 2026-12-22 · PDF de référence retirés du dépôt (`docs/odl - reference 2026.pdf`, `assets/source/odl - logo en-tete.pdf`) : inutilisés par le site mais publiés en ligne · `docs/`, `assets/source/` · demande de la personne qui décide du contenu ; récupérables dans l'historique Git.
 - 2026-12-22 · Nettoyage : styles morts de l'ancien modèle retirés d'`index.css` (`section-heading`, `mini-card`, `cta-box`, règle en double), variable inutilisée de `project.js`, image `assets/brand/compte-fil.png`, polices jamais affichées (Cormorant Garamond 400, Manrope 500) et couleurs `--panel`, `--sand` · `assets/css/index.css`, `fonts.css`, `shared.css`, `assets/js/project.js`, `assets/brand/`, `assets/fonts/` · rendu vérifié identique au pixel sur toutes les pages (ordinateur et iPhone), polices chargées inchangées.
 - 2026-12-22 · Croix × de la barre des années = retour à la page précédente (plus de renvoi d'office à l'accueil), filtres de l'accueil dans l'historique ; onglets « À propos » / « Contact » réduits, bandeau de même hauteur ; croix du logo sans saut d'un demi-pixel (`will-change`) · `config.js`, `index.js`, `project.js`, `ancien-site.js`, `shared.css`, `index.css`, `project.css`, `tests/archives.test.mjs` · demandes de la personne qui décide du contenu.
 - 2026-12-22 · Croix qui tournent (× des années, X du logo) : axe de rotation placé au centre de leur dessin (`transform-origin`), la croix des années ne remonte plus d'1 px en tournant · `assets/css/shared.css`, `tests/archives.test.mjs` · demande de la personne qui décide du contenu.
